@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LED-Labor: Sperrschicht, Kennlinie, Experimente</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--ink:#16202c;--mut:#5b6877;--line:#d5dae1;--p:#f6dcd9;--n:#d8e4f6;--zone:#e4e6ea;--ac:#e5322d;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10151c;--card:#19212b;--ink:#e6eaf0;--mut:#9aa7b6;--line:#2c3745;--p:#4a2a2a;--n:#243a5c;--zone:#2a3139}}
+:root[data-theme="dark"]{--bg:#10151c;--card:#19212b;--ink:#e6eaf0;--mut:#9aa7b6;--line:#2c3745;--p:#4a2a2a;--n:#243a5c;--zone:#2a3139}
+html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Segoe UI",system-ui,sans-serif}
+.bar{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:3px solid var(--ac);display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:8px 16px}
+.bar b{font-size:15px}.bar small{color:var(--mut)}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:20px;padding:3px 12px 3px 8px;margin-right:4px;cursor:pointer;font:inherit;font-size:14px}
+.chip i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.chip[aria-pressed=true]{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac)}
+main{max-width:860px;margin:0 auto;padding:24px 16px 60px}
+h1{font:700 clamp(28px,6vw,44px)/1.1 Georgia,"Times New Roman",serif;margin:12px 0}
+h2{font:700 24px/1.2 Georgia,serif;margin:0 0 10px;padding-bottom:6px;border-bottom:3px solid var(--ac)}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px;margin:22px 0}
+.lead{color:var(--mut);font-size:18px;max-width:62ch}
+p,li{max-width:70ch}.mut{color:var(--mut);font-size:14px}
+canvas{width:100%;display:block;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+input[type=range]{width:100%;accent-color:var(--ac)}
+button.b{background:var(--ink);color:var(--bg);border:0;border-radius:6px;padding:7px 14px;font:inherit;font-size:14px;cursor:pointer;margin:6px 6px 0 0}
+button.b.s{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.read{font:600 18px/1.4 ui-monospace,Consolas,monospace;margin:6px 0}
+.box{border-left:4px solid var(--ac);background:var(--bg);padding:8px 14px;margin:12px 0;border-radius:0 6px 6px 0}
+details{margin:6px 0}summary{cursor:pointer;font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:15px;display:block;overflow-x:auto}td,th{border-bottom:1px solid var(--line);padding:5px 10px;text-align:left}
+.lamp{width:46px;height:46px;border-radius:50%;border:2px solid var(--line);display:inline-block;vertical-align:middle;margin-right:12px;background:var(--ac);opacity:.12}
+input[type=number],input[type=text],select{font:inherit;padding:4px 6px;width:90px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:5px}
+label{margin-right:14px}
+h2{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px}
+.st{font-size:22px;letter-spacing:2px;white-space:nowrap}.st b{font-weight:400;color:var(--mut)}.st b.on{color:#e0a800;text-shadow:0 0 1px #8a6500}
+.tot{margin-left:auto;font-weight:700}
+.tw{max-height:280px;overflow:auto;margin:8px 0}
+fieldset{border:1px solid var(--line);border-radius:8px;margin:12px 0;padding:8px 14px}.op{display:block;margin:4px 0}.fb{font-weight:600}
+ol{max-width:70ch}
+.toast{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 18px;border-radius:20px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:9}.toast.on{opacity:1}
+@media print{.bar,.toast,button,input[type=range]{display:none!important}section{break-inside:avoid}}
+</style></head><body>
+<div class="bar"><b>LED-Labor</b><span id="chips"></span><small>Die Farbe gilt für die ganze Seite.</small><span class="tot" id="tot"></span><div class="toast" id="toast" role="status"></div></div>
+<main>
+<h1>Wie eine LED Licht macht</h1>
+<p class="lead">Du untersuchst zuerst den Aufbau mit Sperrschicht, dann misst du an virtuellen Bauteilen: NTC, LDR und LED. Zum Schluss lernst du die Solarzelle als Umkehrung der LED kennen. In jedem Kapitel kannst du drei Sterne sammeln: für Messwerte, richtige Antworten und Entdeckungen. Dein Fortschritt bleibt in diesem Browser gespeichert. Alle Regler lassen sich direkt bedienen.</p>
+
+<section id="aufbau"><h2>1 Aufbau: p-Schicht, n-Schicht und Sperrschicht</h2>
+<ul>
+<li>Die <b>n-Schicht</b> ist mit Donatoren dotiert und hat viele frei bewegliche Elektronen. Die <b>p-Schicht</b> hat Akzeptoren und damit Löcher (Elektronenfehlstellen), die sich wie bewegliche positive Ladungen verhalten. Jede Schicht ist für sich elektrisch neutral.</li>
+<li>Am n-p-Übergang diffundieren Elektronen nach p und Löcher nach n und rekombinieren dort. Es bleibt eine Zone ohne bewegliche Ladungsträger: die <b>Sperrschicht</b>. Ihre ortsfesten Ionen (p-Seite negativ, n-Seite positiv) bauen ein elektrisches Feld auf, das die Diffusion stoppt.</li>
+<li>Die Spannung dieses Feldes (Diffusionsspannung) entspricht ungefähr der <b>Schwellenspannung</b> der LED.</li>
+<li>Bei der Rekombination fällt ein Elektron vom Leitungsband ins Valenzband. Die frei werdende Energie wird als Photon abgegeben: E = h·f, ungefähr der Bandabstand. Das Material bestimmt also die Farbe.</li>
+</ul><h3>Prüfe dich: drei Sterne</h3><div class="mc" data-q="1-1"></div><div class="mc" data-q="1-2"></div><div class="mc" data-q="1-3"></div></section>
+
+<section id="richtung"><h2>2 Durchlass- und Sperrrichtung</h2>
+<p>Stelle die Spannung ein und beobachte die Sperrschicht. Hohl gezeichnete Kreise sind Löcher, gefüllte Kreise sind Elektronen.</p>
+<canvas id="wc" width="1440" height="480"></canvas>
+<label>Spannung U: <b id="wuv"></b></label><input id="wu" type="range" min="-5" max="3.5" step="0.01" value="0" aria-label="Spannung an der LED">
+<div class="box" id="ws"></div>
+<details><summary>Aufgabe: Warum leuchtet die LED in Sperrrichtung nicht?</summary><p>Das äußere Feld verstärkt das innere Feld. Die Ladungsträger werden von der Grenze weggezogen, die Sperrschicht wird breiter, und es gibt keine Rekombination, also auch keine Photonen.</p></details>
+<details><summary>Aufgabe: Warum braucht man in Durchlassrichtung eine Mindestspannung?</summary><p>Die äußere Spannung muss das innere Feld der Sperrschicht ungefähr ausgleichen. Erst dann können Elektronen und Löcher in die Grenzzone gelangen und rekombinieren.</p></details><p class="mut">Stern 1: Stelle eine Spannung von −3 V oder weniger ein. Stern 2: Stelle eine Spannung oberhalb der Schwellenspannung ein. Stern 3: Beantworte die Frage.</p><div class="mc" data-q="2-3"></div>
+</section>
+
+<section id="ntc"><h2>3 Experiment: NTC (Heißleiter)</h2>
+<p>Miss den Widerstand eines NTC bei verschiedenen Temperaturen. Speichere Messwerte einzeln oder nimm eine ganze Reihe auf. Alle Messwerte erscheinen in der Tabelle unter dem Diagramm.</p><div id="e-ntc"></div><div class="box"><b>Arbeitsauftrag: Wie hängen Temperatur und Widerstand zusammen?</b><ol><li>Speichere selbst mindestens sechs Messwerte zwischen 0 °C und 100 °C (Stern 1). Die Taste „Reihe aufnehmen“ zählt dafür nicht.</li><li>Beschreibe das Diagramm mit einer Je-desto-Aussage.</li><li>Prüfe mit den Tabellenspalten: Bleibt R/ϑ konstant, sind die Größen proportional. Bleibt R·ϑ konstant, sind sie antiproportional.</li><li>Formuliere dein Ergebnis und wähle die passende Aussage (Stern 2).</li></ol></div><div class="mc" data-q="3-2"></div><div class="mc" data-q="3-3"></div>
+<details><summary>Auswertung: Warum sinkt der Widerstand bei Erwärmung?</summary><p>Wärme hebt Elektronen aus dem Valenzband ins Leitungsband. Es gibt mehr bewegliche Ladungsträger, deshalb sinkt R. Das ist das Gegenteil eines Metalls, dessen Widerstand mit der Temperatur steigt.</p></details></section>
+
+<section id="ldr"><h2>4 Experiment: LDR (Fotowiderstand)</h2>
+<p>Beleuchte den LDR mit verschiedener Helligkeit. Alle Messwerte erscheinen in der Tabelle unter dem Diagramm.</p><div id="e-ldr"></div><div class="box"><b>Arbeitsauftrag: Wie hängen Beleuchtungsstärke und Widerstand zusammen?</b><ol><li>Speichere selbst mindestens sechs Messwerte zwischen 10 lx und 1000 lx (Stern 1). Die Taste „Reihe aufnehmen“ zählt dafür nicht.</li><li>Beschreibe das Diagramm mit einer Je-desto-Aussage.</li><li>Prüfe mit den Tabellenspalten: Bleibt R/E konstant, sind die Größen proportional. Bleibt R·E konstant, sind sie antiproportional.</li><li>Formuliere dein Ergebnis und wähle die passende Aussage (Stern 2).</li></ol></div><div class="mc" data-q="4-2"></div><div class="mc" data-q="4-3"></div>
+<details><summary>Auswertung: Wie hängt der LDR mit der LED zusammen?</summary><p>Im LDR erzeugen Photonen Elektron-Loch-Paare (innerer Fotoeffekt), das Material wird leitfähiger. In der LED läuft der Vorgang umgekehrt: Elektronen und Löcher rekombinieren und senden Photonen aus.</p></details></section>
+
+<section id="kennlinie"><h2>5 Experiment: Kennlinie der LED</h2>
+<p>Stelle die Spannung an der LED ein und lies die Stromstärke ab. Wähle oben die Farbe und vergleiche mehrere Kennlinien in einem Diagramm.</p>
+<div><span class="lamp" id="lamp"></span><span class="read" id="lr"></span></div>
+<input id="lu" type="range" min="-5" max="3.5" step="0.01" value="0" aria-label="Spannung an der LED">
+<canvas id="lc" style="height:340px"></canvas>
+<button class="b" id="ls">Messpunkt speichern</button><button class="b s" id="la">Reihe aufnehmen</button><button class="b s" id="lx">Farbe löschen</button><div id="lm"></div><div class="box"><b>Arbeitsauftrag: Wie hängen Spannung und Stromstärke zusammen?</b><ol><li>Speichere für eine Farbe selbst mindestens acht Messpunkte, auch im Bereich, in dem der Strom ansteigt (Stern 1). Die Taste „Reihe aufnehmen“ zählt dafür nicht.</li><li>Beschreibe das Diagramm mit Je-desto-Aussagen für Sperr- und Durchlassrichtung.</li><li>Prüfe mit der Spalte R = U/I, ob die LED das ohmsche Gesetz erfüllt (konstanter Widerstand).</li><li>Formuliere dein Ergebnis und wähle die passende Aussage (Stern 2).</li></ol></div><div class="mc" data-q="5-2"></div><div class="mc" data-q="5-3"></div>
+<h3>Auswertung</h3>
+<table><tr><th>Farbe</th><th>Wellenlänge (Datenblatt)</th><th>Schwellenspannung</th><th>Wellenlänge aus E = e·U</th></tr><tbody id="lt"></tbody></table>
+<p class="mut">Die Schwellenspannung ist hier die Spannung bei 1 mA. Die berechnete Wellenlänge ist nur eine Näherung (λ = h·c / (e·U)), weil nicht die ganze Spannung in die Photonenenergie geht.</p>
+<details><summary>Aufgabe: Was fällt an der Reihenfolge der Schwellenspannungen auf?</summary><p>Je kürzer die Wellenlänge, desto größer die Photonenenergie und desto höher die Schwellenspannung. Blaue LEDs brauchen am meisten, rote am wenigsten.</p></details>
+<details><summary>Aufgabe: Warum steigt der Strom oberhalb der Schwelle so steil?</summary><p>Die Kennlinie ist exponentiell. Kleine Spannungsänderungen verändern den Strom stark. Eine LED darf deshalb nie ohne Vorwiderstand an eine Spannungsquelle.</p></details></section>
+
+
+
+<section id="solar"><h2>6 Solarzelle: die LED rückwärts</h2>
+<h3>Aufbau</h3>
+<ul>
+<li>Eine Silicium-Solarzelle ist ein großflächiger n-p-Übergang: oben eine sehr dünne, stark n-dotierte Schicht (Emitter), darunter eine dicke p-dotierte Schicht (Basis), dazwischen die Sperrschicht.</li>
+<li>Oben liegt ein feines Metallgitter als Frontkontakt (es lässt Licht durch), unten ein ganzflächiger Rückkontakt. Eine Antireflexschicht auf der Oberfläche verringert die Spiegelung.</li>
+</ul>
+<h3>Funktionsweise</h3>
+<ul>
+<li>Ein Photon mit E = h·f ≥ Bandabstand (Silicium: etwa 1,12 eV) hebt ein Elektron ins Leitungsband und hinterlässt ein Loch: ein Elektron-Loch-Paar (innerer Fotoeffekt). Photonen mit zu wenig Energie (Infrarot jenseits von etwa 1100 nm) gehen hindurch, überschüssige Energie wird zu Wärme.</li>
+<li>Entsteht das Paar in oder nahe der Sperrschicht, trennt das innere elektrische Feld die Ladungen: Elektronen wandern zur n-Seite, Löcher zur p-Seite.</li>
+<li>Dadurch entsteht zwischen den Kontakten eine Spannung (bei Silicium etwa 0,6 V). Der Frontkontakt wird zum Minuspol, der Rückkontakt zum Pluspol. Mit angeschlossenem Verbraucher fließen die Elektronen außen vom Front- zum Rückkontakt und rekombinieren dort mit Löchern.</li>
+</ul>
+<canvas id="sc" width="1440" height="480"></canvas>
+<p class="mut">Gelb: Photonen. Gefüllt: Elektronen. Hohl: Löcher. Stelle die Beleuchtungsstärke ein und beobachte, wie viele Paare getrennt werden.</p>
+<table><tr><th></th><th>LED</th><th>Solarzelle</th></tr><tr><td>Energieumwandlung</td><td>elektrisch in Licht</td><td>Licht in elektrisch</td></tr><tr><td>Elektron-Loch-Paare</td><td>Rekombination sendet Photonen aus</td><td>Photonen erzeugen Paare</td></tr><tr><td>Betrieb</td><td>Spannungsquelle in Durchlassrichtung nötig</td><td>Das Feld der Sperrschicht trennt die Ladungen, die Zelle ist selbst die Quelle</td></tr></table>
+<h3>Experiment: Kennlinie der Solarzelle</h3>
+<p>Verändere die Beleuchtungsstärke und den Arbeitspunkt. Der Ring zeigt, wo die Zelle gerade arbeitet.</p>
+<label>Beleuchtungsstärke <b id="sev"></b></label><input id="se" type="range" min="100" max="1000" step="50" value="1000" aria-label="Beleuchtungsstärke in Watt pro Quadratmeter">
+<label>Spannung am Verbraucher</label><input id="su" type="range" min="0" max="0.62" step="0.005" value="0.3" aria-label="Spannung an der Solarzelle">
+<div class="read" id="sr"></div>
+<canvas id="sk" style="height:320px"></canvas>
+<button class="b" id="sm">Besten Arbeitspunkt einstellen</button>
+<div class="box" id="si"></div>
+<details><summary>Aufgabe: Was passiert bei halber Beleuchtung mit Kurzschlussstrom und Leerlaufspannung?</summary><p>Der Kurzschlussstrom halbiert sich, denn er ist proportional zur Zahl der Photonen. Die Leerlaufspannung sinkt nur wenig, weil sie nur logarithmisch von der Beleuchtung abhängt.</p></details>
+<details><summary>Aufgabe: Warum liefert die Zelle im Leerlauf und im Kurzschluss keine Leistung?</summary><p>Die Leistung ist P = U·I. Im Leerlauf ist I = 0, im Kurzschluss ist U = 0. Dazwischen liegt der Punkt maximaler Leistung (MPP), der im Knick der Kennlinie liegt.</p></details>
+<details><summary>Aufgabe: Wie unterscheidet sich die Kennlinie von der einer LED?</summary><p>Die Solarzellen-Kennlinie ist die Diodenkennlinie, nach unten verschoben um den Fotostrom. Ohne Licht ist sie die Kennlinie einer Diode, mit Licht liegt ein Teil davon im Bereich, in dem die Zelle Leistung abgibt. Hier ist sie an der Spannungsachse gespiegelt dargestellt, damit der abgegebene Strom nach oben zeigt.</p></details><p class="mut">Stern 1 bekommst du, wenn du den besten Arbeitspunkt einstellst.</p><div class="mc" data-q="6-2"></div><div class="mc" data-q="6-3"></div>
+</section>
+<section id="report"><h2>Bericht für die Lehrkraft</h2>
+<p>Hier erstellst du eine Datei mit deinem Namen, deiner aktiven Arbeitszeit, deinen Sternen sowie Versuchen und Fehlversuchen bei den Fragen. Speichere sie und gib sie deiner Lehrkraft.</p>
+<label>Name <input type="text" id="rn" autocomplete="name" style="width:240px"></label>
+<div class="box" id="rsum"></div>
+<button class="b" id="rp">Bericht als PDF speichern</button> <button class="b s" id="rd">Bericht speichern (CSV)</button> <span class="fb" id="rm" role="status"></span>
+<textarea id="rt" readonly hidden rows="8" style="width:100%;margin-top:8px;font:12px monospace" aria-label="Berichtstext zum Kopieren"></textarea>
+<p class="mut">Die Zeit zählt nur, solange die Seite offen ist und bedient wird. Die Datei öffnet sich in Excel mit Semikolon als Trennzeichen.</p></section>
+<p><button class="b s" id="srs">Sterne und Bericht zurücksetzen</button></p>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+const $=s=>document.querySelector(s),css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const LED={rot:{U:1.85,l:630,c:'#e5322d'},gelb:{U:2.0,l:590,c:'#e0a800'},"grün":{U:2.2,l:525,c:'#2fa84f'},blau:{U:2.9,l:465,c:'#2f6fe8'},"weiß":{U:3.0,l:0,c:'#8c9db5'}};
+let cur='rot';const redraws=[];
+const Iled=(U,k=cur)=>Math.exp((U-LED[k].U)/.0517)-Math.exp(-LED[k].U/.0517);
+const fI=I=>Math.abs(I)<.01?(I*1000).toFixed(2)+' µA':(I>99?'> 99':I.toFixed(2))+' mA';
+const fR=v=>v>=1e3?(v/1e3).toFixed(2)+' kΩ':v.toFixed(0)+' Ω';
+const fm=v=>{v=parseFloat(v.toPrecision(4));return v>=1e6?v/1e6+'M':v>=1e3?v/1e3+'k':String(v).replace('.',',')};
+function ticks(a,b,log){const r=[];if(log){for(let k=Math.ceil(Math.log10(a)-1e-9);k<=Math.floor(Math.log10(b)+1e-9);k++)r.push(10**k);return r}
+const raw=(b-a)/6,m=10**Math.floor(Math.log10(raw)),st=[1,2,5,10].find(q=>q*m>=raw)*m;for(let v=Math.ceil(a/st)*st;v<=b+1e-9;v+=st)r.push(+v.toPrecision(10));return r}
+function plot(cv,o){const d=devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;cv.width=w*d;cv.height=h*d;const c=cv.getContext('2d');c.scale(d,d);
+const L=56,R=14,T=12,B=40,pw=w-L-R,ph=h-T-B,fx=v=>o.lx?Math.log10(v):v,fy=v=>o.ly?Math.log10(v):v;
+const X=v=>L+(fx(v)-fx(o.x0))/(fx(o.x1)-fx(o.x0))*pw,Y=v=>T+ph-(fy(v)-fy(o.y0))/(fy(o.y1)-fy(o.y0))*ph;
+c.font='12px "Segoe UI",sans-serif';c.lineWidth=1;
+ticks(o.x0,o.x1,o.lx).forEach(v=>{c.strokeStyle=css('--line');c.beginPath();c.moveTo(X(v),T);c.lineTo(X(v),T+ph);c.stroke();c.fillStyle=css('--mut');c.textAlign='center';c.fillText(fm(v),X(v),T+ph+15)});
+ticks(o.y0,o.y1,o.ly).forEach(v=>{c.strokeStyle=css('--line');c.beginPath();c.moveTo(L,Y(v));c.lineTo(L+pw,Y(v));c.stroke();c.fillStyle=css('--mut');c.textAlign='right';c.fillText(fm(v),L-6,Y(v)+4)});
+if(o.zero){c.strokeStyle=css('--ink');c.lineWidth=1.5;c.beginPath();c.moveTo(X(0),T);c.lineTo(X(0),T+ph);c.moveTo(L,Y(0));c.lineTo(L+pw,Y(0));c.stroke()}
+c.fillStyle=css('--ink');c.textAlign='center';c.fillText(o.xl,L+pw/2,h-6);c.save();c.translate(13,T+ph/2);c.rotate(-Math.PI/2);c.fillText(o.yl,0,0);c.restore();
+c.save();c.beginPath();c.rect(L,T,pw,ph);c.clip();
+o.s.forEach(s=>{const p=[...s.p].sort((a,b)=>a.x-b.x);c.strokeStyle=c.fillStyle=s.c;c.lineWidth=2;
+if(s.line&&p.length>1){c.beginPath();p.forEach((q,i)=>i?c.lineTo(X(q.x),Y(q.y)):c.moveTo(X(q.x),Y(q.y)));c.stroke()}
+if(s.dots)p.forEach(q=>{c.beginPath();c.arc(X(q.x),Y(q.y),4,0,7);c.fill()})});
+if(o.cur&&o.cur.y>=o.y0){c.strokeStyle=css('--ac');c.lineWidth=3;c.beginPath();c.arc(X(o.cur.x),Y(Math.min(o.cur.y,o.y1)),7,0,7);c.stroke()}
+c.restore()}
+let S={};try{S=JSON.parse(localStorage.getItem('ledStars')||'{}')}catch(e){}
+document.querySelectorAll('main section:not(#report) h2').forEach((h,i)=>h.insertAdjacentHTML('beforeend',`<span class="st" data-c="${i+1}" role="img"></span>`));
+function rs(){let t=0;const a=document.querySelectorAll('.st');a.forEach(e=>{const c=e.dataset.c;let n=0,h='';for(let i=1;i<4;i++){const on=S[c+'-'+i];n+=on?1:0;h+=`<b class="${on?'on':''}">${on?'★':'☆'}</b>`}t+=n;e.innerHTML=h;e.setAttribute('aria-label',`Kapitel ${c}: ${n} von 3 Sternen`)});$('#tot').textContent=`★ ${t} / ${a.length*3}`}
+function star(k){if(S[k])return;S[k]=1;try{localStorage.setItem('ledStars',JSON.stringify(S))}catch(e){}rs();const t=$('#toast');t.textContent='★ Neuer Stern!';t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2500)}
+let R={};try{R=JSON.parse(localStorage.getItem('ledReport')||'{}')}catch(e){}
+R.secs=R.secs||[0,0,0,0,0,0,0];R.tr=R.tr||{};R.wr=R.wr||{};R.ms=R.ms||{};R.name=R.name||'';
+const sv=()=>{try{localStorage.setItem('ledReport',JSON.stringify(R))}catch(e){}};
+const dc=v=>String(+v.toFixed(3)).replace('.',',');
+const tb=(p,hx,hy,cols,fy=Math.round)=>p.length?`<div class="tw"><table><tr><th>Nr.</th><th>${hx}</th><th>${hy}</th>${cols.map(c=>`<th>${c[0]}</th>`).join('')}<th></th></tr>${p.map((q,i)=>`<tr><td>${i+1}</td><td>${dc(q.x)}</td><td>${fy(q.y)}</td>${cols.map(c=>`<td>${c[1](q.x,q.y)}</td>`).join('')}<td><button class="b s" data-d="${i}" aria-label="Zeile ${i+1} löschen">×</button></td></tr>`).join('')}</table></div>`:'<p class="mut">Noch keine Messwerte.</p>';
+const C1=(s,u)=>[[`R/${s} in Ω/${u}`,(x,y)=>x?Math.round(y/x):'–'],[`R·${s} in Ω·${u}`,(x,y)=>Math.round(x*y)]];
+const Q={
+'1-1':['Was passiert, wenn n- und p-Schicht zusammengefügt werden?',['Alle Elektronen wandern in die p-Schicht und bleiben dort.','Elektronen und Löcher diffundieren über die Grenze und rekombinieren, es entsteht die Sperrschicht.','Die Sperrschicht entsteht erst, wenn man eine Spannung anlegt.'],1,'Zurück bleiben ortsfeste Ionen, deren Feld die weitere Diffusion stoppt.'],
+'1-2':['Was geschieht bei der Rekombination von Elektron und Loch in einer LED?',['Das Elektron nimmt Energie aus dem Licht auf.','Es entsteht ausschließlich Wärme.','Die Energie wird als Photon abgegeben.'],2,'Die Photonenenergie entspricht ungefähr dem Bandabstand.'],
+'1-3':['Wovon hängt die Farbe einer LED hauptsächlich ab?',['Vom Halbleitermaterial und seinem Bandabstand.','Von der Dicke des Kunststoffgehäuses.','Von der Länge der Anschlussdrähte.'],0,'Ein größerer Bandabstand bedeutet energiereichere Photonen, also eine kürzere Wellenlänge.'],
+'2-3':['Was passiert mit der Sperrschicht, wenn du die LED in Sperrrichtung betreibst?',['Sie wird schmaler.','Sie wird breiter.','Sie verschwindet.'],1,'Das äußere Feld verstärkt das innere Feld, deshalb fließt praktisch kein Strom.'],
+'3-2':['Welche Aussage passt zu deiner Messreihe?',['Je höher die Temperatur, desto größer der Widerstand. Die Größen sind proportional.','Je höher die Temperatur, desto kleiner der Widerstand. Die Größen sind weder proportional noch antiproportional: Der Widerstand nimmt erst stark und dann schwächer ab.','Je höher die Temperatur, desto kleiner der Widerstand. R·ϑ ist konstant, die Größen sind antiproportional.','Der Widerstand hängt nicht von der Temperatur ab.'],1,'In keiner Tabellenspalte bleibt der Wert konstant, und das Diagramm zeigt eine gekrümmte, fallende Kurve.'],
+'3-3':['Der Widerstand eines NTC-Sensors sinkt von 10 kΩ auf 5 kΩ. Was ist passiert?',['Der Sensor wurde kälter.','Die Temperatur ist gleich geblieben.','Der Sensor wurde wärmer.'],2,'Wärme setzt mehr Ladungsträger frei, deshalb sinkt R (Heißleiter).'],
+'4-2':['Welche Aussage passt zu deiner Messreihe?',['Je heller es ist, desto kleiner der Widerstand. R/E und R·E bleiben nicht konstant, die Kurve fällt und flacht ab.','Je heller es ist, desto größer der Widerstand.','Je heller es ist, desto kleiner der Widerstand. R·E ist konstant, die Größen sind antiproportional.','Der Widerstand hängt nicht von der Helligkeit ab.'],0,'Weder R/E noch R·E ist konstant: Der Zusammenhang ist weder proportional noch antiproportional.'],
+'4-3':['Eine Straßenlampe soll abends automatisch angehen. Was macht der Widerstand des LDR, wenn es dunkel wird?',['Er bleibt gleich.','Er sinkt.','Er steigt.'],2,'Weniger Photonen erzeugen weniger Elektron-Loch-Paare, die Leitfähigkeit sinkt.'],
+'5-2':['Welche Aussage passt zur Kennlinie der LED?',['Der Strom ist proportional zur Spannung, U/I ist konstant.','In Sperrrichtung und unterhalb der Schwellenspannung fließt kaum Strom, darüber steigt der Strom sehr steil an. U/I ist nicht konstant.','Der Strom steigt linear mit der Spannung, aber erst ab 0 V.','Der Strom sinkt mit steigender Spannung.'],1,'Die LED ist kein ohmscher Widerstand, ihr Widerstand ändert sich stark mit der Spannung.'],
+'5-3':['Warum braucht eine LED einen Vorwiderstand?',['Weil der Strom oberhalb der Schwelle schon bei kleinen Spannungsänderungen stark ansteigt und die LED zerstören kann.','Weil die LED sonst die Farbe wechselt.','Weil die Sperrschicht sonst breiter wird.'],0,'Der Vorwiderstand begrenzt den Strom: R = (U_Quelle − U_LED) / I.'],
+'6-2':['Die Beleuchtung der Solarzelle wird halbiert. Was passiert?',['Kurzschlussstrom und Leerlaufspannung halbieren sich.','Der Kurzschlussstrom halbiert sich, die Leerlaufspannung sinkt nur wenig.','Der Kurzschlussstrom bleibt gleich, die Leerlaufspannung halbiert sich.'],1,'Der Strom ist proportional zur Zahl der Photonen, die Spannung hängt nur logarithmisch von der Beleuchtung ab.'],
+'6-3':['Warum gibt die Solarzelle im Leerlauf und im Kurzschluss keine Leistung ab?',['Weil P = U·I ist und entweder I = 0 oder U = 0 gilt.','Weil dann kein Licht ankommt.','Weil die Sperrschicht dann verschwindet.'],0,'Die maximale Leistung liegt dazwischen, im MPP.']};
+document.querySelectorAll('.mc').forEach(d=>{const k=d.dataset.q,[q,o,ok,ex]=Q[k];
+d.innerHTML=`<fieldset><legend><b>${q}</b> <span class="mut">(Stern ${k.slice(-1)})</span></legend>${o.map((t,i)=>`<label class="op"><input type="radio" name="q${k}" value="${i}"> ${t}</label>`).join('')}<button class="b s">Prüfen</button> <span class="fb" role="status">${S[k]?'★ geschafft':''}</span></fieldset>`;
+d.querySelector('button').onclick=()=>{const v=d.querySelector('input:checked'),f=d.querySelector('.fb');if(!v)f.textContent='Wähle zuerst eine Antwort.';else{const r=+v.value===ok;if(!S[k]){R.tr[k]=(R.tr[k]||0)+1;if(!r)R.wr[k]=(R.wr[k]||0)+1;sv()}if(r){f.textContent='Richtig! '+ex;star(k)}else f.textContent='Noch nicht richtig. Lies den Abschnitt noch einmal und versuche es erneut.'}}});
+$('#srs').onclick=()=>{R={secs:[0,0,0,0,0,0,0],tr:{},wr:{},ms:{},name:''};sv();$('#rn').value='';S={};try{localStorage.removeItem('ledStars')}catch(e){}rs();document.querySelectorAll('.mc .fb').forEach(f=>f.textContent='')};
+rs();
+const LB={'1-1':'Frage: Entstehung der Sperrschicht','1-2':'Frage: Rekombination','1-3':'Frage: Farbe der LED','2-1':'Sperrrichtung untersucht (U ≤ −3 V)','2-2':'Durchlassrichtung über der Schwelle','2-3':'Frage: Sperrschicht in Sperrrichtung','3-1':'NTC: Messwerte gespeichert','3-2':'NTC: Zusammenhang erkannt','3-3':'Frage: NTC-Sensor','4-1':'LDR: Messwerte gespeichert','4-2':'LDR: Zusammenhang erkannt','4-3':'Frage: LDR und Straßenlampe','5-1':'LED: Messpunkte gespeichert','5-2':'LED: Zusammenhang erkannt','5-3':'Frage: Vorwiderstand','6-1':'Solarzelle: besten Arbeitspunkt eingestellt','6-2':'Frage: halbe Beleuchtung','6-3':'Frage: Leerlauf und Kurzschluss'};
+function csv(){const nm=$('#rn').value.trim(),tot=R.secs.reduce((a,b)=>a+b,0),m=s=>(s/60).toFixed(1).replace('.',','),d=new Date().toLocaleDateString('de-DE'),
+q=v=>{v=String(v);return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v},
+rows=[['Name','Datum','Gesamtdauer aktiv (min)','Kapitel','Kapitelzeit (min)','Stern','Aufgabe','Versuche','Fehlversuche','Erreicht']];let V=0,F=0,n=0;
+for(let c=1;c<=6;c++)for(let i=1;i<4;i++){const k=c+'-'+i,mc=!!Q[k],t=mc?R.tr[k]||0:R.ms[k],w=mc?R.wr[k]||0:'';if(mc){V+=t;F+=w}if(S[k])n++;rows.push([nm,d,m(tot),c,m(R.secs[c-1]),i,LB[k],t??'',w,S[k]?'ja':'nein'])}
+rows.push([nm,d,m(tot),'Summe','','','Alle Fragen',V,F,n+' von 18 Sternen']);
+RW=rows;return '\ufeff'+rows.map(r=>r.map(q).join(';')).join('\r\n')}
+$('#rn').value=R.name;$('#rn').oninput=()=>{R.name=$('#rn').value;sv()};
+let dl=null,last=Date.now();
+['pointerdown','keydown','scroll','input'].forEach(e=>addEventListener(e,()=>{last=Date.now()},{passive:true,capture:true}));
+setInterval(()=>{if(document.hidden||Date.now()-last>12e4)return;const s=document.elementFromPoint(innerWidth/2,innerHeight/2),c=s&&s.closest('main section:not(#report)'),i=c?[...document.querySelectorAll('main section:not(#report)')].indexOf(c):6;R.secs[i<0?6:i]++;sv();
+const tot=R.secs.reduce((a,b)=>a+b,0);$('#rsum').textContent=`Aktive Zeit: ${Math.round(tot/60)} min, Sterne: ${Object.keys(S).length} von 18, Fehlversuche bei Fragen: ${Object.values(R.wr).reduce((a,b)=>a+b,0)}`},1000);
+(async()=>{try{dl=window.claude?await claude.use('downloads'):null}catch(e){}})();
+$('#rd').onclick=async()=>{const m=$('#rm'),nm=$('#rn').value.trim();if(!nm){m.textContent='Bitte trage zuerst deinen Namen ein.';return}
+const t=csv(),fn=`LED-Labor_${nm.replace(/[^\wäöüÄÖÜß]+/g,'_')}_${new Date().toISOString().slice(0,10)}.csv`,a=$('#rt');
+if(!dl){m.textContent='Speichern ist hier nicht möglich. Kopiere den Text unten und füge ihn in eine Datei ein.';a.value=t;a.hidden=false;return}
+try{await dl.save({filename:fn,data:t});m.textContent='Bericht gespeichert. Gib die Datei deiner Lehrkraft.'}catch(e){m.textContent=e&&e.code==='declined'?'Speichern abgebrochen.':'Speichern hat nicht geklappt. Du kannst den Text unten kopieren.';a.value=t;a.hidden=false}};
+let RW=[];
+async function pdf(){const m=$('#rm'),nm=$('#rn').value.trim();if(!nm){m.textContent='Bitte trage zuerst deinen Namen ein.';return}
+if(!window.jspdf){m.textContent='PDF ist hier nicht verfügbar, weil die Bibliothek nicht geladen wurde. Nutze den CSV-Bericht.';return}
+csv();const r=RW,t=r[r.length-1],a=s=>String(s).replace(/≤/g,'<=').replace(/−/g,'-'),doc=new jspdf.jsPDF();let y=28;
+doc.setFontSize(16);doc.text('LED-Labor: Bericht',14,18);doc.setFontSize(11);
+[`Name: ${nm}`,`Datum: ${t[1]}`,`Gesamtdauer aktiv: ${t[2]} min`,`Sterne: ${t[9]}`,`Fragen: ${t[7]} Versuche, davon ${t[8]} Fehlversuche`].forEach(s=>{doc.text(a(s),14,y);y+=6});
+y+=6;doc.setFontSize(10);doc.setFont(undefined,'bold');const X=[14,26,40,135,152,170];
+['Kap.','Stern','Aufgabe','Versuche','Fehl.','Erreicht'].forEach((h,i)=>doc.text(h,X[i],y));doc.setFont(undefined,'normal');
+r.slice(1,-1).forEach(q=>{y+=7;[q[3],q[5],a(q[6]),q[7],q[8],q[9]].forEach((v,i)=>doc.text(String(v),X[i],y))});
+y+=12;doc.setFont(undefined,'bold');doc.text('Aktive Zeit je Kapitel (min)',14,y);doc.setFont(undefined,'normal');y+=7;
+doc.text(R.secs.slice(0,6).map((s,i)=>`Kap. ${i+1}: ${(s/60).toFixed(1).replace('.',',')}`).join('   '),14,y);
+const fn=`LED-Labor_${nm.replace(/[^\wäöüÄÖÜß]+/g,'_')}_${new Date().toISOString().slice(0,10)}.pdf`;
+try{if(dl)await dl.save({filename:fn,data:doc.output('blob')});else doc.save(fn);m.textContent='PDF gespeichert. Gib die Datei deiner Lehrkraft.'}catch(e){m.textContent=e&&e.code==='declined'?'Speichern abgebrochen.':'Speichern hat nicht geklappt. Versuche den CSV-Bericht.'}}
+$('#rp').onclick=pdf;
+function exp(id,o){const box=$('#e-'+id);
+box.innerHTML=`<div class="read" id="${id}o"></div><input type="range" id="${id}s" min="${o.min}" max="${o.max}" step="${o.step}" value="${o.v}" aria-label="${o.name}"><canvas id="${id}c" style="height:320px"></canvas><button class="b" id="${id}a">Messwert speichern</button><button class="b s" id="${id}b">Reihe aufnehmen</button><button class="b s" id="${id}r">Zurücksetzen</button> <label><input type="checkbox" id="${id}k"> Kennlinie einblenden</label><div id="${id}t"></div>`;
+const s=$('#'+id+'s'),out=$('#'+id+'o'),cv=$('#'+id+'c'),k=$('#'+id+'k');let pts=[],man=0;
+const draw=()=>{const x=+s.value,y=o.f(x);out.textContent=o.t(x,y);const ser=[{p:pts,c:css('--ink'),dots:1}];
+if(k.checked){const cp=[];for(let i=0;i<=80;i++){const xx=o.d0+(o.x1-o.d0)*i/80;cp.push({x:xx,y:o.f(xx)})}ser.unshift({p:cp,c:css('--ac'),line:1})}
+plot(cv,{x0:o.x0,x1:o.x1,y0:o.y0,y1:o.y1,xl:o.xl,yl:'Widerstand R in Ω',s:ser,cur:{x,y}});tab()};
+const tab=()=>{$('#'+id+'t').innerHTML=tb(pts,o.hx,o.hy,o.cols);if(man>=6)star(o.st)};
+const add=x=>pts.push({x,y:o.f(x)*(1+(Math.random()-.5)*.04)});
+s.oninput=draw;k.onchange=draw;$('#'+id+'a').onclick=()=>{add(+s.value);man++;R.ms[o.st]=(R.ms[o.st]||0)+1;sv();draw()};
+$('#'+id+'b').onclick=()=>{for(let i=0;i<9;i++)add(o.d0+(o.x1-o.d0)*i/8);draw()};
+$('#'+id+'r').onclick=()=>{pts=[];draw()};$('#'+id+'t').onclick=e=>{const i=e.target.dataset.d;if(i!=null){pts.splice(+i,1);draw()}};redraws.push(draw);draw()}
+exp('ntc',{name:'Temperatur',min:0,max:100,step:1,v:20,x0:0,d0:0,x1:100,y0:0,y1:40000,xl:'Temperatur in °C',hx:'ϑ in °C',hy:'R in Ω',cols:C1('ϑ','°C'),st:'3-1',f:T=>1e4*Math.exp(3950*(1/(T+273.15)-1/298.15)),t:(x,y)=>`ϑ = ${x} °C   R = ${fR(y)}`});
+exp('ldr',{name:'Beleuchtungsstärke',min:10,max:1000,step:10,v:100,x0:0,d0:10,x1:1000,y0:0,y1:25000,xl:'Beleuchtungsstärke in lx',hx:'E in lx',hy:'R in Ω',cols:C1('E','lx'),st:'4-1',f:E=>2e4*(10/E)**.7,t:(x,y)=>`E = ${x<100?x.toFixed(1):x.toFixed(0)} lx   R = ${fR(y)}`});
+// Chips
+LED_chips=Object.keys(LED);const ch=$('#chips');
+LED_chips.forEach(k=>{const b=document.createElement('button');b.className='chip';b.innerHTML=`<i style="background:${LED[k].c}"></i>${k}`;b.setAttribute('aria-pressed',k==cur);b.onclick=()=>{cur=k;document.documentElement.style.setProperty('--ac',LED[k].c);ch.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b));all()};ch.appendChild(b)});
+// Widget Sperrschicht
+const wc=$('#wc'),wu=$('#wu'),ctx=wc.getContext('2d'),car=[],pho=[];
+for(let i=0;i<48;i++){const p=i%2==0;car.push({p,x:p?10+Math.random()*320:390+Math.random()*320,y:50+Math.random()*140})}
+const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function frame(){const U=+wu.value,Lx=LED[cur],c=ctx;c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,720,240);
+const r=Math.sqrt(Math.max(.02,(Lx.U-U)/Lx.U)),w=70*r,f=rm?0:Math.max(0,Math.min(1,(U-(Lx.U-.4))/.4));
+$('#wuv').textContent=U.toFixed(2).replace('.',',')+' V';
+c.fillStyle=css('--p');c.fillRect(0,40,360-w/2,160);c.fillStyle=css('--n');c.fillRect(360+w/2,40,360-w/2,160);c.fillStyle=css('--zone');c.fillRect(360-w/2,40,w,160);
+c.fillStyle=css('--mut');c.font='13px sans-serif';c.textAlign='center';
+for(let y=58;y<200;y+=28){c.fillText('−',360-w/4,y);c.fillText('+',360+w/4,y)}
+c.fillText('p-Schicht',90,32);c.fillText('n-Schicht',630,32);c.fillText(`Sperrschicht ≈ ${(.4*r).toFixed(2).replace('.',',')} µm`,360,222);
+c.fillStyle=css('--ink');c.font='bold 20px sans-serif';c.fillText(U>=0?'+':'−',16,24);c.fillText(U>=0?'−':'+',704,24);
+car.forEach(q=>{q.x+=(Math.random()-.5)*1.4+(q.p?1:-1)*f*2.4;q.y=Math.max(48,Math.min(192,q.y+(Math.random()-.5)*1.4));
+if(q.p){if(q.x>=360-w/2-2&&f>.04){if(Math.random()<.5)pho.push({x:360,y:q.y,a:1});q.x=10+Math.random()*120}q.x=Math.max(6,Math.min(360-w/2-4,q.x))}
+else{if(q.x<=360+w/2+2&&f>.04){if(Math.random()<.5)pho.push({x:360,y:q.y,a:1});q.x=590+Math.random()*120}q.x=Math.max(360+w/2+4,Math.min(714,q.x))}
+c.beginPath();c.arc(q.x,q.y,5,0,7);if(q.p){c.strokeStyle='#d1453b';c.lineWidth=2;c.stroke()}else{c.fillStyle='#2f6fe8';c.fill()}});
+for(let i=pho.length-1;i>=0;i--){const p=pho[i];p.y-=1.3;p.x+=(Math.random()-.5)*2;p.a-=.012;if(p.a<=0){pho.splice(i,1);continue}c.globalAlpha=p.a;c.fillStyle=Lx.c;c.shadowColor=Lx.c;c.shadowBlur=10;c.beginPath();c.arc(p.x,p.y,4,0,7);c.fill();c.shadowBlur=0;c.globalAlpha=1}
+if(U<=-3)star('2-1');if(U>=Lx.U)star('2-2');$('#ws').textContent=U<0?'Sperrrichtung: Elektronen und Löcher werden von der Grenze weggezogen, die Sperrschicht wird breiter. Es fließt praktisch kein Strom.':U<Lx.U-.3?'Durchlassrichtung, aber unterhalb der Schwellenspannung: Die Sperrschicht ist noch zu breit, es fließt kaum Strom und es entsteht kein Licht.':'Durchlassrichtung über der Schwelle: Die Sperrschicht ist schmal, Elektronen und Löcher rekombinieren, Photonen entstehen.'}
+(function loop(){frame();if(!rm)requestAnimationFrame(loop)})();wu.addEventListener('input',()=>{if(rm)frame()});
+// Kennlinie
+const lu=$('#lu'),lc=$('#lc'),pts={};Object.keys(LED).forEach(k=>pts[k]=[]);
+function kdraw(){const U=+lu.value,I=Iled(U);$('#lr').textContent=`U = ${U.toFixed(2).replace('.',',')} V   I = ${fI(I)}`+(I>30?'   Achtung: über 30 mA, eine echte LED wäre jetzt defekt.':U<0?'   (gesperrt)':'');
+$('#lamp').style.opacity=Math.max(.12,Math.min(1,I/15));$('#lamp').style.boxShadow=I>.5?`0 0 ${Math.min(30,I*2)}px ${LED[cur].c}`:'none';
+plot(lc,{x0:-5,x1:3.5,y0:-2,y1:30,xl:'Spannung U in V',yl:'Stromstärke I in mA',zero:1,s:Object.keys(LED).map(k=>({p:pts[k].filter(q=>q.y<=31),c:LED[k].c,dots:1,line:1})),cur:{x:U,y:I}});ltab()}
+let lman=0;function ltab(){const p=pts[cur];$('#lm').innerHTML=`<h3>Messwerttabelle: ${cur}</h3>`+tb(p,'U in V','I in mA',[['R = U/I in Ω',(x,y)=>x>0&&y>.001?Math.round(x/y*1e3):'–']],dc)}
+$('#lm').onclick=e=>{const i=e.target.dataset.d;if(i!=null){pts[cur].splice(+i,1);kdraw()}};
+lu.oninput=kdraw;$('#ls').onclick=()=>{const U=+lu.value;pts[cur].push({x:U,y:Iled(U)});R.ms['5-1']=(R.ms['5-1']||0)+1;sv();if(++lman>=8)star('5-1');kdraw()};
+$('#la').onclick=()=>{const a=[-5,-3,-1,0,.5,1];for(let u=LED[cur].U-.6;u<=LED[cur].U+.3;u+=.05)a.push(+u.toFixed(2));pts[cur]=a.map(u=>({x:u,y:Iled(u)})).filter(q=>q.y<=30);kdraw()};
+$('#lx').onclick=()=>{pts[cur]=[];kdraw()};
+$('#lt').innerHTML=Object.keys(LED).map(k=>`<tr><td>${k}</td><td>${LED[k].l?LED[k].l+' nm':'Mischlicht'}</td><td>${LED[k].U.toFixed(2).replace('.',',')} V</td><td>${LED[k].l?Math.round(1240/LED[k].U)+' nm':'–'}</td></tr>`).join('');
+// Solarzelle
+const sc=$('#sc'),se=$('#se'),su=$('#su'),sx=sc.getContext('2d'),phs=[],prs=[],wd=[];
+const nU=.0345,I0=8e-9,Iph=E=>.5*E/1000,Voc=E=>nU*Math.log(Iph(E)/I0+1),Is=(U,E)=>Iph(E)-I0*(Math.exp(U/nU)-1);
+function mpp(E){let b={U:0,P:0};for(let u=0;u<=Voc(E);u+=.002){const P=u*Is(u,E);if(P>b.P)b={U:u,P}}return b}
+const cm=v=>v.toFixed(2).replace('.',',');
+function sdraw(){const E=+se.value,V=Voc(E),U=Math.min(+su.value,V),I=Math.max(0,Is(U,E))*1000,m=mpp(E),cp=[];
+for(let u=0;u<=V;u+=.005)cp.push({x:u,y:Is(u,E)*1000});cp.push({x:V,y:0});
+$('#sev').textContent=E+' W/m²';
+$('#sr').textContent=`U = ${cm(U)} V   I = ${I.toFixed(0)} mA   P = ${(U*I).toFixed(0)} mW`;
+$('#si').innerHTML=`Leerlaufspannung: ${cm(V)} V<br>Kurzschlussstrom: ${(Iph(E)*1000).toFixed(0)} mA<br>Bester Arbeitspunkt: ${cm(m.U)} V, Leistung ${(m.P*1000).toFixed(0)} mW`;
+plot($('#sk'),{x0:0,x1:.7,y0:0,y1:550,xl:'Spannung U in V',yl:'Stromstärke I in mA',s:[{p:cp,c:css('--ac'),line:1},{p:[{x:m.U,y:Is(m.U,E)*1000}],c:css('--ink'),dots:1}],cur:{x:U,y:I}})}
+se.oninput=su.oninput=sdraw;$('#sm').onclick=()=>{su.value=mpp(+se.value).U;sdraw();star('6-1')};
+function sframe(){const E=+se.value,c=sx;c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,720,240);
+c.strokeStyle=css('--ink');c.lineWidth=2;c.beginPath();c.moveTo(127,22);c.lineTo(706,22);c.lineTo(706,206);c.stroke();
+c.fillStyle=css('--card');c.fillRect(698,100,16,32);c.strokeRect(698,100,16,32);
+c.fillStyle=css('--ink');[127,307,487,647].forEach(x=>c.fillRect(x,22,10,26));
+c.fillStyle='#3b5b9a';c.globalAlpha=.5;c.fillRect(0,44,690,8);c.globalAlpha=1;
+c.fillStyle=css('--n');c.fillRect(0,52,690,40);c.fillStyle=css('--zone');c.fillRect(0,92,690,28);c.fillStyle=css('--p');c.fillRect(0,120,690,80);c.fillStyle=css('--ink');c.fillRect(0,200,720,12);
+c.fillStyle=css('--mut');c.font='12px sans-serif';c.textAlign='left';c.fillText('n-Schicht',8,76);c.fillText('Sperrschicht',8,110);c.fillText('p-Schicht',8,165);c.fillText('Rückkontakt (+)',8,228);c.fillText('Frontkontakt (−)',150,17);c.textAlign='right';c.fillText('Verbraucher',680,120);
+if(!rm&&Math.random()<E/1000*.25)phs.push({x:30+Math.random()*640,y:0,t:98+Math.random()*28});
+for(let i=phs.length-1;i>=0;i--){const p=phs[i];p.y+=3;if(p.y>=p.t){prs.push({x:p.x,y:p.y,p:0},{x:p.x,y:p.y,p:1});phs.splice(i,1);continue}c.strokeStyle=c.fillStyle='#e0a800';c.beginPath();c.moveTo(p.x,p.y-10);c.lineTo(p.x,p.y);c.stroke();c.beginPath();c.arc(p.x,p.y,3.5,0,7);c.fill()}
+for(let i=prs.length-1;i>=0;i--){const q=prs[i];q.y+=q.p?1.3:-1.3;if(q.p?q.y>196:q.y<52){if(!q.p)wd.push(0);prs.splice(i,1);continue}c.beginPath();c.arc(q.x,q.y,4.5,0,7);if(q.p){c.strokeStyle='#d1453b';c.lineWidth=2;c.stroke()}else{c.fillStyle='#2f6fe8';c.fill()}}
+for(let i=wd.length-1;i>=0;i--){let s=wd[i]+=4;if(s>763){wd.splice(i,1);continue}const x=s<579?127+s:706,y=s<579?22:22+s-579;c.fillStyle='#2f6fe8';c.beginPath();c.arc(x,y,3.5,0,7);c.fill()}}
+(function sl(){sframe();if(!rm)requestAnimationFrame(sl)})();
+function all(){redraws.forEach(f=>f());kdraw();sdraw();if(rm){frame();sframe()}}
+addEventListener('resize',all);all();
+</script></body></html>

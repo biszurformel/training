@@ -1,0 +1,4378 @@
+<meta charset="UTF-8">
+<title>Energiebank – Das Kontomodell der Energie</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{
+  color-scheme: light dark;
+  --bg:#f4efe6; --bg2:#fffdf9; --flaeche:#ffffff; --flaeche2:#f7f2e9;
+  --linie:#ded1bb; --linie2:#c6b596;
+  --text:#2b241b; --text2:#6d6152; --text3:#95876f;
+  --messing:#8a6a10; --messing2:#b8912a; --messing3:#efe2c0;
+  --k-hoehe:#4b5bbf; --k-bewegung:#0e8b7d; --k-spann:#7d47b5;
+  --k-chemisch:#bc6a12; --k-elektrisch:#9c8305; --k-licht:#87762a;
+  --k-waerme:#93483d;
+  --gut:#1c7a54; --acht:#a8451f;
+  --schatten:0 1px 2px rgba(60,45,20,.10), 0 8px 22px rgba(60,45,20,.07);
+  --rund:14px; --rund2:9px;
+  --schrift:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mathe:"Cambria Math","STIX Two Math","Times New Roman",serif;
+  --dauer:.42s;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-modus="hell"]){
+    --bg:#15120e; --bg2:#1d1913; --flaeche:#241f18; --flaeche2:#2c261d;
+    --linie:#3e372c; --linie2:#564c3c;
+    --text:#f2ece1; --text2:#bdb19e; --text3:#8f8371;
+    --messing:#d8b256; --messing2:#f0d68f; --messing3:#4d3f1c;
+    --k-hoehe:#8b98e9; --k-bewegung:#3fcbb6; --k-spann:#bd8ae8;
+    --k-chemisch:#eda149; --k-elektrisch:#e3c845; --k-licht:#f2e6b4;
+    --k-waerme:#c07264;
+    --gut:#5bd39a; --acht:#f0906a;
+    --schatten:0 1px 2px rgba(0,0,0,.35), 0 10px 26px rgba(0,0,0,.30);
+  }
+}
+:root[data-modus="dunkel"]{
+  --bg:#15120e; --bg2:#1d1913; --flaeche:#241f18; --flaeche2:#2c261d;
+  --linie:#3e372c; --linie2:#564c3c;
+  --text:#f2ece1; --text2:#bdb19e; --text3:#8f8371;
+  --messing:#d8b256; --messing2:#f0d68f; --messing3:#4d3f1c;
+  --k-hoehe:#8b98e9; --k-bewegung:#3fcbb6; --k-spann:#bd8ae8;
+  --k-chemisch:#eda149; --k-elektrisch:#e3c845; --k-licht:#f2e6b4;
+  --k-waerme:#c07264;
+  --gut:#5bd39a; --acht:#f0906a;
+  --schatten:0 1px 2px rgba(0,0,0,.35), 0 10px 26px rgba(0,0,0,.30);
+}
+@media (prefers-reduced-motion: reduce){ :root{ --dauer:.001s; } }
+
+*{ box-sizing:border-box; }
+html{ background:var(--bg); }
+body{ margin:0; padding:0; background:var(--bg); font-family:var(--schrift); }
+.wurzel{
+  margin:0; padding:0;
+  background:var(--bg); color:var(--text);
+  font-family:var(--schrift); font-size:16px; line-height:1.55;
+  -webkit-text-size-adjust:100%; overflow-x:hidden;
+}
+.grund{
+  position:fixed; inset:0; z-index:0; pointer-events:none; background:var(--bg);
+  background-image:
+    radial-gradient(120% 80% at 50% -10%, var(--messing3) 0%, transparent 60%),
+    radial-gradient(90% 60% at 10% 110%, var(--flaeche2) 0%, transparent 55%);
+  opacity:.75;
+}
+.huelle{ position:relative; z-index:1; max-width:1180px; margin:0 auto; padding:0 14px 72px; }
+
+/* ---------- Kopf ---------- */
+.kopf{
+  display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px;
+  padding:16px 4px 12px; border-bottom:1px solid var(--linie);
+}
+.marke{ display:flex; align-items:baseline; gap:10px; flex:1 1 240px; min-width:0; }
+.marke b{ font-size:1.32rem; letter-spacing:.2px; color:var(--text); }
+.marke span{ font-size:.85rem; color:var(--text3); }
+.werkzeuge{ display:flex; gap:6px; flex-wrap:wrap; }
+
+.knopf{
+  font:inherit; font-size:.88rem; color:var(--text); background:var(--flaeche);
+  border:1px solid var(--linie); border-radius:999px; padding:9px 15px;
+  cursor:pointer; touch-action:manipulation; min-height:44px;
+  display:inline-flex; align-items:center; gap:7px;
+  transition:background var(--dauer), border-color var(--dauer), color var(--dauer);
+  -webkit-tap-highlight-color:transparent;
+}
+.knopf:hover{ border-color:var(--linie2); }
+.knopf:focus-visible{ outline:2px solid var(--messing); outline-offset:2px; }
+.knopf.stark{ background:var(--messing); color:var(--bg2); border-color:var(--messing); font-weight:600; }
+.knopf.stark:hover{ background:var(--messing2); border-color:var(--messing2); }
+.knopf.leise{ background:transparent; color:var(--text2); border-color:transparent; }
+.knopf.leise:hover{ background:var(--flaeche2); }
+.knopf[disabled]{ opacity:.42; cursor:default; }
+.knopf.klein{ min-height:38px; padding:6px 12px; font-size:.82rem; }
+
+/* ---------- Reiter ---------- */
+.reiter{ display:flex; gap:6px; overflow-x:auto; padding:12px 0 4px; scrollbar-width:none; }
+.reiter::-webkit-scrollbar{ display:none; }
+.reiter .knopf{ white-space:nowrap; flex:0 0 auto; }
+.reiter .knopf[aria-selected="true"]{
+  background:var(--flaeche); border-color:var(--messing); color:var(--text);
+  box-shadow:inset 0 -2px 0 var(--messing);
+  font-weight:600;
+}
+.schloss-zeichen{ opacity:.85; }
+
+.lernziel{
+  margin:10px 0 0; padding:12px 15px; border-left:3px solid var(--messing);
+  background:var(--flaeche2); border-radius:0 var(--rund2) var(--rund2) 0;
+  font-size:.9rem; color:var(--text2);
+}
+.lernziel b{ color:var(--text); font-weight:600; }
+
+/* ---------- Flächen ---------- */
+.tafel{
+  background:var(--flaeche); border:1px solid var(--linie); border-radius:var(--rund);
+  box-shadow:var(--schatten); padding:18px; margin-top:16px;
+}
+.tafel h2{ margin:0 0 4px; font-size:1.12rem; }
+.tafel h3{ margin:18px 0 6px; font-size:.98rem; }
+.tafel p{ margin:.5em 0; }
+.hinweis{ font-size:.86rem; color:var(--text3); }
+.anker{
+  margin:0 0 14px; padding:11px 14px; background:var(--flaeche2);
+  border-radius:var(--rund2); font-size:.92rem; color:var(--text2);
+  border:1px solid var(--linie);
+}
+.anker b{ color:var(--text); }
+
+.schirm{ display:none; }
+.schirm.an{ display:block; }
+
+/* ---------- Buchungssaal ---------- */
+.saal{ display:grid; grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr); gap:16px; align-items:start; }
+@media (max-width:920px){ .saal{ grid-template-columns:1fr; } }
+
+.buehne-kasten{ position:relative; }
+.systemrahmen{
+  position:relative; border:2px dashed var(--linie2); border-radius:var(--rund);
+  padding:6px; background:var(--bg2); transition:border-color var(--dauer);
+}
+.systemrahmen.hervor{ border-color:var(--messing); }
+.systemschild{
+  position:absolute; top:-11px; left:14px; padding:1px 9px; font-size:.72rem;
+  background:var(--flaeche); color:var(--text3); border:1px solid var(--linie);
+  border-radius:999px; letter-spacing:.3px;
+}
+canvas.buehne{ display:block; width:100%; height:auto; border-radius:var(--rund2); touch-action:manipulation; }
+.modellhinweis{
+  margin-top:8px; font-size:.8rem; color:var(--text3);
+  display:flex; gap:8px; align-items:flex-start;
+}
+.modellhinweis b{ color:var(--k-waerme); }
+
+.steuerung{ display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; align-items:center; }
+.zeitleiste{ display:flex; align-items:center; gap:10px; margin-top:10px; }
+.zeitleiste input[type=range]{ flex:1; min-width:0; height:44px; touch-action:manipulation; accent-color:var(--messing); }
+.zeitwert{ font-variant-numeric:tabular-nums; font-size:.82rem; color:var(--text3); min-width:64px; text-align:right; }
+
+.regler-feld{ margin-top:12px; display:grid; gap:10px; }
+.regler{ background:var(--flaeche2); border:1px solid var(--linie); border-radius:var(--rund2); padding:10px 12px; }
+.regler-kopf{ display:flex; justify-content:space-between; align-items:baseline; gap:10px; font-size:.86rem; }
+.regler-kopf b{ font-variant-numeric:tabular-nums; }
+.regler input[type=range]{ width:100%; height:40px; touch-action:manipulation; accent-color:var(--messing); }
+.regler-frage{ font-size:.79rem; color:var(--text3); margin-top:2px; }
+
+/* ---------- Konten ---------- */
+.kontenkarte{ position:sticky; top:8px; }
+.summenleiste{
+  border:1px solid var(--messing); border-radius:var(--rund2);
+  background:linear-gradient(180deg, var(--messing3), var(--flaeche2));
+  padding:11px 14px; display:flex; justify-content:space-between; align-items:center; gap:12px;
+}
+.summenleiste .titel{ font-size:.78rem; letter-spacing:.6px; text-transform:uppercase; color:var(--text2); }
+.summenleiste .wert{ font-size:1.5rem; font-weight:700; font-variant-numeric:tabular-nums; color:var(--text); }
+.summenband{ height:8px; border-radius:99px; background:var(--messing); margin-top:9px; opacity:.9; }
+
+.saeulen{
+  display:flex; gap:8px; align-items:flex-end; justify-content:space-around;
+  height:260px; margin-top:14px; padding:0 2px;
+}
+.saeule{ flex:1 1 0; min-width:0; display:flex; flex-direction:column; justify-content:flex-end; height:100%; position:relative; }
+.saeule .rohr{
+  position:relative; width:100%; height:100%;
+  background:var(--flaeche2); border:1px solid var(--linie); border-radius:8px 8px 6px 6px; overflow:visible;
+}
+.saeule .fuell{
+  position:absolute; left:0; right:0; bottom:0; height:0%;
+  background:var(--f); border-radius:3px 3px 5px 5px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35), 0 0 14px -2px var(--f);
+  transition:height var(--dauer) cubic-bezier(.4,0,.2,1);
+}
+.saeule.matt .fuell{ box-shadow:none; background-color:var(--f);
+  background-image:repeating-linear-gradient(45deg, rgba(0,0,0,.26) 0 5px, rgba(0,0,0,0) 5px 10px); }
+.saeule .vorhersagelinie{
+  position:absolute; left:-2px; right:-2px; height:0; border-top:2px dashed var(--text3);
+  bottom:0; display:none; z-index:2;
+}
+.saeule.zeigt-vorhersage .vorhersagelinie{ display:block; }
+.saeule .griff{
+  position:absolute; left:0; right:0; height:26px; margin-bottom:-13px; bottom:0; z-index:3;
+  display:none; align-items:center; justify-content:center; cursor:ns-resize; touch-action:none;
+}
+.saeule.ziehbar .griff{ display:flex; }
+.saeule .griff i{ display:block; width:76%; height:6px; border-radius:99px; background:var(--messing); box-shadow:var(--schatten); }
+.saeule .marke{ font-size:.72rem; color:var(--text2); margin-top:6px; line-height:1.2;
+  display:flex; flex-direction:column; align-items:center; gap:2px; flex:0 0 auto; }
+.saeule .marke span{ display:block; text-align:center; }
+.saeule .zahl{ font-size:.82rem; font-weight:700; font-variant-numeric:tabular-nums;
+  text-align:center; color:var(--text); margin-top:6px; flex:0 0 auto; }
+.saeule .sinn{ display:block; width:18px; height:18px; margin:0; flex:0 0 auto; }
+.saeule.aussen{ opacity:.42; }
+.saeule.aussen .rohr{ border-style:dashed; }
+
+.legende{ display:flex; flex-wrap:wrap; gap:6px 14px; margin-top:12px; font-size:.76rem; color:var(--text2); }
+.legende span{ display:inline-flex; align-items:center; gap:5px; }
+.legende i{ width:11px; height:11px; border-radius:3px; background:var(--f); display:inline-block; }
+
+/* ---------- Waage ---------- */
+.waage{ margin-top:12px; background:var(--flaeche2); border:1px solid var(--linie); border-radius:var(--rund2); padding:12px; }
+.waage-bild{ display:block; width:100%; height:96px; }
+.waage-text{ font-size:.85rem; margin-top:6px; min-height:2.6em; }
+.waage-text.warn{ color:var(--acht); }
+.waage-text.gut{ color:var(--gut); }
+
+/* ---------- Phasen ---------- */
+.phasen{ display:flex; gap:6px; margin-bottom:10px; }
+.phasen .knopf{ flex:1 1 0; justify-content:center; font-size:.83rem; padding:9px 6px; }
+.phasen .knopf[aria-selected="true"]{ background:var(--messing); color:var(--bg2); border-color:var(--messing); font-weight:600; }
+.phasen .knopf[disabled]{ opacity:.4; }
+
+.darstellwahl{ display:flex; gap:5px; flex-wrap:wrap; margin-bottom:10px; }
+.darstellwahl .knopf{ font-size:.79rem; padding:7px 11px; min-height:38px; }
+.darstellwahl .knopf[aria-selected="true"]{ background:var(--flaeche2); border-color:var(--messing); font-weight:600; }
+
+/* ---------- Kontoauszug ---------- */
+.auszug-huelle{ overflow-x:auto; -webkit-overflow-scrolling:touch; }
+table.auszug{ width:100%; border-collapse:collapse; font-size:.83rem; min-width:430px; }
+table.auszug th, table.auszug td{ padding:7px 9px; text-align:right; border-bottom:1px solid var(--linie); }
+table.auszug th:first-child, table.auszug td:first-child{ text-align:left; }
+table.auszug th{ font-size:.72rem; letter-spacing:.4px; text-transform:uppercase; color:var(--text3); font-weight:600; }
+table.auszug td{ font-variant-numeric:tabular-nums; }
+table.auszug .summe{ font-weight:700; background:var(--messing3); }
+table.auszug tr.aktiv td{ background:var(--flaeche2); }
+table.auszug tr.waehlbar{ cursor:pointer; }
+table.auszug tr.gewaehlt td{ outline:2px solid var(--messing); outline-offset:-2px; }
+
+/* ---------- Kette ---------- */
+.kette{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:6px 0; }
+.kette .glied{
+  border:1px solid var(--linie); border-radius:var(--rund2); padding:8px 12px;
+  background:var(--flaeche2); font-size:.83rem; display:flex; align-items:center; gap:7px;
+}
+.kette .glied.aktiv{ border-color:var(--messing); background:var(--messing3); }
+.kette .pfeil{ color:var(--text3); font-size:1.1rem; }
+.kette .pfeil.aktiv{ color:var(--messing); }
+
+/* ---------- Werkstatt ---------- */
+.schritte{ display:grid; gap:10px; }
+.schritt{ border:1px solid var(--linie); border-radius:var(--rund); background:var(--flaeche); overflow:hidden; }
+.schritt-kopf{
+  display:flex; align-items:center; gap:12px; padding:14px 16px; cursor:pointer;
+  touch-action:manipulation; -webkit-tap-highlight-color:transparent;
+}
+.schritt-kopf .nr{
+  flex:0 0 auto; width:30px; height:30px; border-radius:50%; display:grid; place-items:center;
+  background:var(--flaeche2); border:1px solid var(--linie); font-size:.85rem; font-weight:700; color:var(--text2);
+}
+.schritt.fertig .nr{ background:var(--gut); border-color:var(--gut); color:var(--bg2); }
+.schritt.offen .nr{ border-color:var(--messing); color:var(--messing); }
+.schritt-kopf .txt{ flex:1; min-width:0; }
+.schritt-kopf .txt b{ display:block; font-size:.98rem; }
+.schritt-kopf .txt span{ font-size:.8rem; color:var(--text3); }
+.schritt-koerper{ display:none; padding:0 16px 16px; }
+.schritt.offen .schritt-koerper{ display:block; }
+.regelkarte{
+  margin-top:12px; padding:12px 14px; border-radius:var(--rund2);
+  background:var(--messing3); border:1px solid var(--messing); font-size:.92rem;
+}
+.regelkarte b{ display:block; font-size:.75rem; letter-spacing:.5px; text-transform:uppercase; color:var(--messing); margin-bottom:3px; }
+
+.sortierfeld{ display:grid; grid-template-columns:repeat(auto-fill, minmax(128px,1fr)); gap:8px; margin:10px 0; }
+.bildkarte{
+  border:1px solid var(--linie); border-radius:var(--rund2); background:var(--flaeche2);
+  padding:9px; text-align:center; cursor:pointer; touch-action:manipulation; font-size:.79rem;
+  min-height:44px; transition:border-color var(--dauer), background var(--dauer);
+}
+.bildkarte.gewaehlt{ border-color:var(--messing); background:var(--messing3); }
+.bildkarte.richtig{ border-color:var(--gut); }
+.bildkarte.falsch{ border-color:var(--acht); }
+.bildkarte svg{ display:block; margin:0 auto 4px; }
+.bildkarte.weg{ opacity:.3; pointer-events:none; }
+
+.kontoziele{ display:flex; flex-wrap:wrap; gap:8px; margin:10px 0; }
+.kontoziel{
+  border:2px dashed var(--linie2); border-radius:var(--rund2); padding:9px 13px;
+  cursor:pointer; touch-action:manipulation; font-size:.84rem; min-height:44px;
+  display:flex; align-items:center; gap:7px; background:var(--flaeche);
+}
+.kontoziel b{ color:var(--f); }
+.kontoziel.aktiv{ border-color:var(--messing); background:var(--messing3); }
+
+/* ---------- Übungen ---------- */
+.aufgabe-kopf{ display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:8px; }
+.sterne{ font-size:.95rem; letter-spacing:1px; color:var(--messing); }
+.sterne-text{ font-size:.76rem; color:var(--text3); }
+.merkzeile{ font-size:.78rem; color:var(--text3); margin-left:auto; font-variant-numeric:tabular-nums; }
+.frage{ font-size:1.02rem; margin:6px 0 12px; }
+.frage b{ color:var(--messing); }
+
+.wahl{ display:grid; gap:8px; margin:10px 0; }
+.wahl button{
+  font:inherit; text-align:left; padding:11px 14px; min-height:44px;
+  border:1px solid var(--linie); border-radius:var(--rund2); background:var(--flaeche2);
+  color:var(--text); cursor:pointer; touch-action:manipulation;
+  transition:border-color var(--dauer), background var(--dauer);
+  -webkit-tap-highlight-color:transparent;
+}
+.wahl button:hover{ border-color:var(--linie2); }
+.wahl button.gewaehlt{ border-color:var(--messing); background:var(--messing3); }
+.wahl button.richtig{ border-color:var(--gut); box-shadow:inset 0 0 0 999px rgba(28,122,84,.11); }
+.wahl button.falsch{ border-color:var(--acht); box-shadow:inset 0 0 0 999px rgba(168,69,31,.11); }
+.wahl button[disabled]{ cursor:default; }
+
+.zahleingabe{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:10px 0; }
+.zahleingabe input{
+  font:inherit; font-size:1.05rem; width:130px; padding:10px 12px; min-height:44px;
+  border:1px solid var(--linie2); border-radius:var(--rund2);
+  background:var(--flaeche2); color:var(--text); font-variant-numeric:tabular-nums;
+}
+.zahleingabe .einheit{ font-size:1rem; color:var(--text2); }
+
+.ordnen{ display:grid; gap:7px; margin:10px 0; }
+.ordnen .zeile{
+  display:flex; align-items:center; gap:9px; padding:9px 11px; min-height:44px;
+  border:1px solid var(--linie); border-radius:var(--rund2); background:var(--flaeche2); font-size:.87rem;
+}
+.ordnen .zeile.richtig{ border-color:var(--gut); }
+.ordnen .zeile.falsch{ border-color:var(--acht); }
+.ordnen .zeile .pos{ font-size:.76rem; color:var(--text3); width:1.4em; flex:0 0 auto; }
+.ordnen .zeile .txt{ flex:1; min-width:0; }
+.ordnen .zeile .knopf{ min-height:36px; padding:4px 9px; }
+
+.paare{ display:grid; gap:8px; margin:10px 0; }
+.paar{ display:grid; grid-template-columns:1fr auto; gap:8px; align-items:center;
+  border:1px solid var(--linie); border-radius:var(--rund2); padding:9px 11px; background:var(--flaeche2); font-size:.86rem; }
+.paar select{
+  font:inherit; font-size:.86rem; padding:9px 10px; min-height:44px; max-width:190px;
+  border:1px solid var(--linie2); border-radius:var(--rund2); background:var(--flaeche); color:var(--text);
+}
+.paar.richtig{ border-color:var(--gut); }
+.paar.falsch{ border-color:var(--acht); }
+
+.hilfen{ margin:12px 0; }
+.hilfe-knoepfe{ display:flex; gap:6px; flex-wrap:wrap; }
+.hilfe-text{
+  margin-top:8px; padding:11px 13px; border-radius:var(--rund2);
+  background:var(--flaeche2); border-left:3px solid var(--messing); font-size:.88rem;
+}
+.rueckmeldung{
+  margin-top:12px; padding:12px 14px; border-radius:var(--rund2); font-size:.9rem;
+  border-left:3px solid var(--linie2); background:var(--flaeche2);
+}
+.rueckmeldung.gut{ border-left-color:var(--gut); }
+.rueckmeldung.acht{ border-left-color:var(--acht); }
+.rueckmeldung b{ display:block; margin-bottom:2px; }
+
+.balken-feld{ display:grid; gap:9px; margin-top:6px; }
+.balken{ display:grid; grid-template-columns:118px 1fr auto; gap:10px; align-items:center; font-size:.82rem; }
+.balken .spur{ height:9px; border-radius:99px; background:var(--flaeche2); border:1px solid var(--linie); overflow:hidden; }
+.balken .fuell{ height:100%; width:0%; background:var(--messing); transition:width var(--dauer); }
+.balken .fuell.reif{ background:var(--gut); }
+.balken .zahl{ font-variant-numeric:tabular-nums; color:var(--text2); min-width:44px; text-align:right; }
+
+/* ---------- Karten / Overlays ---------- */
+.karte{
+  font-family:var(--schrift);
+  position:fixed; inset:0; z-index:40; display:none;
+  background:rgba(20,15,8,.55); padding:14px; overflow-y:auto; -webkit-overflow-scrolling:touch;
+}
+.karte.an{ display:block; }
+.karte-inhalt{
+  max-width:760px; margin:24px auto; background:var(--flaeche); color:var(--text);
+  border:1px solid var(--linie); border-radius:var(--rund); box-shadow:var(--schatten); padding:20px;
+}
+.karte-kopf{ display:flex; align-items:flex-start; gap:12px; margin-bottom:10px; }
+.karte-kopf h2{ margin:0; font-size:1.14rem; flex:1; }
+.karte details{ border-top:1px solid var(--linie); padding:9px 0; }
+.karte details summary{ cursor:pointer; font-weight:600; font-size:.94rem; touch-action:manipulation; min-height:32px; }
+.karte details p, .karte details ul{ font-size:.88rem; color:var(--text2); }
+
+.pw-feld{ display:flex; gap:8px; flex-wrap:wrap; margin:12px 0 6px; }
+.pw-feld input{
+  font:inherit; flex:1 1 190px; min-width:0; padding:11px 13px; min-height:44px;
+  border:1px solid var(--linie2); border-radius:var(--rund2);
+  background:var(--flaeche2); color:var(--text);
+}
+.merkschalter{ display:flex; align-items:center; gap:8px; font-size:.85rem; color:var(--text2); }
+.merkschalter input{ width:20px; height:20px; accent-color:var(--messing); }
+
+/* ---------- Einstieg ---------- */
+.einstieg{ text-align:center; padding:8px 0 4px; }
+.einstieg canvas{ display:block; width:100%; height:auto; max-width:620px; margin:0 auto; border-radius:var(--rund); touch-action:manipulation; }
+.einstieg .bu{ min-height:3.2em; font-size:1.02rem; margin-top:14px; color:var(--text); transition:opacity var(--dauer); }
+.einstieg .bu.leise{ opacity:0; }
+.einstieg .fortschritt{ display:flex; gap:6px; justify-content:center; margin-top:10px; }
+.einstieg .fortschritt i{ width:26px; height:4px; border-radius:99px; background:var(--linie); }
+.einstieg .fortschritt i.an{ background:var(--messing); }
+
+/* ---------- Formelsatz ---------- */
+.mm{ font-family:var(--mathe); font-size:1.06em; white-space:nowrap; }
+.mm var, .mm .v{ font-style:italic; font-family:var(--mathe); }
+.mm .auf{ font-style:normal; }
+.bruch{ display:inline-block; vertical-align:middle; text-align:center; margin:0 .18em; line-height:1.15; }
+.bruch .z{ display:block; padding:0 .3em; }
+.bruch .n{ display:block; padding:0 .3em; border-top:1.2px solid currentColor; }
+
+.tabelle-einfach{ width:100%; border-collapse:collapse; font-size:.86rem; margin:8px 0; }
+.tabelle-einfach th, .tabelle-einfach td{ padding:6px 8px; border-bottom:1px solid var(--linie); text-align:left; }
+.tabelle-einfach th{ font-size:.74rem; text-transform:uppercase; letter-spacing:.4px; color:var(--text3); }
+
+.sankey{ display:block; width:100%; height:auto; max-width:520px; margin:8px auto; }
+.zweispalt{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+@media (max-width:700px){ .zweispalt{ grid-template-columns:1fr; } }
+
+.fuss{ margin-top:26px; padding-top:14px; border-top:1px solid var(--linie); font-size:.76rem; color:var(--text3); display:flex; flex-wrap:wrap; gap:10px 18px; }
+
+@media (max-width:430px){
+  .huelle{ padding:0 10px 60px; }
+  .tafel{ padding:14px; }
+  .saeulen{ height:200px; gap:5px; }
+  .marke b{ font-size:1.14rem; }
+  .marke span{ display:none; }
+  .summenleiste .wert{ font-size:1.24rem; }
+  .balken{ grid-template-columns:96px 1fr auto; }
+}
+</style>
+<div class="grund"></div>
+<div class="wurzel">
+<div class="huelle">
+
+  <header class="kopf">
+    <div class="marke"><b>Energiebank</b><span>Jede Umwandlung ist eine Buchung</span></div>
+    <div class="werkzeuge">
+      <button class="knopf klein" id="k-merk" type="button">Merkwissen</button>
+      <button class="knopf klein" id="k-lehrer" type="button">Für die Lehrkraft</button>
+      <button class="knopf klein" id="k-modus" type="button" aria-label="Hell oder dunkel umschalten">Dunkel</button>
+    </div>
+  </header>
+
+  <div class="reiter" id="reiter" role="tablist"></div>
+
+  <div class="lernziel">
+    <b>Ich kann</b> bei einem Energieumwandlungsvorgang <b>voraussagen</b>, wie sich die Kontostände
+    ändern, ich kann jede einzelne Buchung <b>erklären</b>, und ich kann einen Kontoauszug
+    <b>deuten</b>, also aus ihm heraus beschreiben, was passiert ist.
+  </div>
+
+  <!-- ================= EINSTIEG ================= -->
+  <section class="schirm" id="s-einstieg" role="tabpanel">
+    <div class="tafel einstieg">
+      <canvas id="einstieg-bild" width="1240" height="700" aria-label="Eine Kugel fällt, ein Konto leert sich, ein anderes füllt sich, die Summe bleibt gleich"></canvas>
+      <div class="bu" id="einstieg-bu">Eine Kugel liegt oben.</div>
+      <div class="fortschritt" id="einstieg-punkte"><i class="an"></i><i></i><i></i><i></i></div>
+      <div class="steuerung" style="justify-content:center">
+        <button class="knopf stark" id="k-einstieg-weiter" type="button">Weiter zur Werkstatt</button>
+        <button class="knopf leise" id="k-einstieg-neu" type="button">Noch einmal ansehen</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= WERKSTATT ================= -->
+  <section class="schirm" id="s-werkstatt" role="tabpanel">
+    <div class="tafel">
+      <h2>Werkstatt: die vier Regeln der Energiebank</h2>
+      <p class="hinweis">Vier Schritte. Jeder Schritt ist erst fertig, wenn du ihn selbst
+        ausprobiert hast – dann öffnet sich der nächste.</p>
+      <div class="schritte" id="werkstatt-schritte"></div>
+      <div id="werkstatt-abschluss" style="display:none">
+        <div class="regelkarte" style="margin-top:16px">
+          <b>Deine Merkkarte ist vollständig</b>
+          Alle vier Regeln stehen jetzt unter „Merkwissen“ – von überall erreichbar.
+        </div>
+        <div class="steuerung" style="margin-top:12px">
+          <button class="knopf stark" id="k-zum-saal" type="button">Weiter in den Buchungssaal</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= BUCHUNGSSAAL ================= -->
+  <section class="schirm" id="s-saal" role="tabpanel">
+    <div class="tafel" style="padding-bottom:12px">
+      <h2 style="margin-bottom:8px">Buchungssaal</h2>
+      <div class="darstellwahl" id="szenario-wahl" role="tablist" aria-label="Szenario wählen"></div>
+      <div class="anker" id="szenario-anker"></div>
+    </div>
+
+    <div class="saal">
+      <div>
+        <div class="tafel">
+          <div class="phasen" role="tablist" aria-label="Arbeitsphase">
+            <button class="knopf" id="ph-1" type="button" role="tab" aria-selected="true">1 · Voraussagen</button>
+            <button class="knopf" id="ph-2" type="button" role="tab" aria-selected="false">2 · Beobachten</button>
+            <button class="knopf" id="ph-3" type="button" role="tab" aria-selected="false">3 · Deuten</button>
+          </div>
+
+          <div class="buehne-kasten">
+            <div class="systemrahmen" id="systemrahmen">
+              <span class="systemschild" id="systemschild">Systemgrenze</span>
+              <canvas class="buehne" id="buehne" width="1200" height="760"></canvas>
+            </div>
+          </div>
+
+          <div class="modellhinweis" id="modellhinweis"></div>
+
+          <div class="steuerung" id="saal-steuerung">
+            <button class="knopf stark" id="k-play" type="button">Abspielen</button>
+            <button class="knopf" id="k-anfang" type="button">Auf Anfang</button>
+            <button class="knopf" id="k-tempo" type="button">Zeitlupe: an</button>
+            <button class="knopf leise" id="k-grenze" type="button">Systemgrenze zeigen</button>
+          </div>
+
+          <div class="zeitleiste">
+            <span class="hinweis">Zeit</span>
+            <input type="range" id="zeitregler" min="0" max="1000" value="0" step="1" aria-label="Zeitpunkt wählen">
+            <span class="zeitwert" id="zeitwert">0,00 s</span>
+          </div>
+
+          <div class="regler-feld" id="regler-feld"></div>
+        </div>
+
+        <div class="tafel" id="phase-tafel">
+          <div id="phase-inhalt"></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="tafel kontenkarte">
+          <div class="darstellwahl" id="darstell-wahl" role="tablist" aria-label="Darstellung wählen">
+            <button class="knopf" type="button" role="tab" data-d="saeulen" aria-selected="true">Kontosäulen</button>
+            <button class="knopf" type="button" role="tab" data-d="waage" aria-selected="false">Waage</button>
+            <button class="knopf" type="button" role="tab" data-d="kette" aria-selected="false">Übertragungskette</button>
+            <button class="knopf" type="button" role="tab" data-d="auszug" aria-selected="false">Kontoauszug</button>
+          </div>
+
+          <div class="summenleiste">
+            <div>
+              <div class="titel">Summe aller Konten</div>
+              <div class="hinweis" id="summe-hinweis" style="font-size:.74rem">bleibt gleich</div>
+            </div>
+            <div class="wert" id="summe-wert">0 J</div>
+          </div>
+          <div class="summenband"></div>
+
+          <div id="d-saeulen">
+            <div class="saeulen" id="saeulen"></div>
+            <div class="legende" id="legende"></div>
+          </div>
+          <div id="d-waage" style="display:none"></div>
+          <div id="d-kette" style="display:none"><div class="kette" id="kette"></div>
+            <p class="hinweis" id="kette-text"></p></div>
+          <div id="d-auszug" style="display:none">
+            <div class="auszug-huelle"><table class="auszug" id="auszug"></table></div>
+            <p class="hinweis" id="auszug-text" style="margin-top:8px"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ÜBUNGEN ================= -->
+  <section class="schirm" id="s-uebungen" role="tabpanel">
+    <div class="tafel">
+      <h2>Dein Stand</h2>
+      <div class="balken-feld" id="fortschritt-feld"></div>
+      <div class="steuerung" style="margin-top:12px">
+        <button class="knopf leise klein" id="k-reset" type="button">Fortschritt zurücksetzen</button>
+      </div>
+    </div>
+    <div class="tafel" id="uebung-tafel">
+      <div id="uebung-feld"></div>
+    </div>
+  </section>
+
+  <!-- ================= VERTIEFUNG ================= -->
+  <section class="schirm" id="s-vertiefung" role="tabpanel">
+    <div id="vertiefung-zu">
+      <div class="tafel" style="text-align:center; padding:34px 18px">
+        <svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="color:var(--messing)" aria-hidden="true">
+          <rect x="4" y="10.5" width="16" height="10" rx="2.5"></rect>
+          <path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"></path><circle cx="12" cy="15.5" r="1.4" fill="currentColor" stroke="none"></circle>
+        </svg>
+        <h2 style="margin:12px 0 4px">Vertiefung: Reibung und das Wärmekonto</h2>
+        <p class="hinweis" style="max-width:460px; margin:0 auto">
+          Dieses Kapitel wird von deiner Lehrkraft freigeschaltet. Es zeigt, was passiert,
+          wenn Reibung mitspielt – und warum die Summe trotzdem stimmt.</p>
+        <div class="steuerung" style="justify-content:center; margin-top:16px">
+          <button class="knopf stark" id="k-entsperren" type="button">Freischalten</button>
+        </div>
+      </div>
+    </div>
+    <div id="vertiefung-auf" style="display:none"></div>
+  </section>
+
+  <div class="fuss">
+    <span>Energiebank · Kontomodell der Energie · Physik Klasse 7</span>
+    <span>Ortsfaktor 10 N/kg · alle Beträge in Joule (J)</span>
+  </div>
+</div>
+</div>
+
+<!-- ================= KARTEN ================= -->
+<div class="karte" id="karte-merk" role="dialog" aria-modal="true" aria-label="Merkwissen">
+  <div class="karte-inhalt">
+    <div class="karte-kopf">
+      <h2>Merkwissen</h2>
+      <button class="knopf klein" data-schliessen="karte-merk" type="button">Schließen</button>
+    </div>
+    <div id="merk-regeln"></div>
+    <h3 style="margin-top:16px">Die Konten</h3>
+    <div id="merk-konten"></div>
+    <details open>
+      <summary>Wo das Bild aufhört – Grenzen des Modells</summary>
+      <ul>
+        <li><b>Energie ist kein Geld und kein Stoff.</b> Man kann sie nicht in die Hand nehmen.
+          Das Konto ist ein Bild, das die Buchführung sichtbar macht.</li>
+        <li><b>Es gibt keine Bank und keinen Bankangestellten.</b> Die Buchungen passieren von selbst.</li>
+        <li><b>Buchungen laufen fließend und gleichzeitig</b>, nicht nacheinander in Schritten.
+          Die Haltepunkte hier sind nur zum Anschauen da.</li>
+        <li><b>Die Höhenenergie hängt davon ab, von wo aus man misst.</b> Deshalb steht in jeder
+          Szene eine Nulllinie mit Beschriftung.</li>
+      </ul>
+    </details>
+  </div>
+</div>
+
+<div class="karte" id="karte-schloss" role="dialog" aria-modal="true" aria-label="Freischalten">
+  <div class="karte-inhalt" style="max-width:440px">
+    <div class="karte-kopf">
+      <h2>Freischalten</h2>
+      <button class="knopf klein" data-schliessen="karte-schloss" type="button">Schließen</button>
+    </div>
+    <p class="hinweis" id="schloss-zweck">Bitte das Passwort der Lehrkraft eingeben.</p>
+    <div class="pw-feld">
+      <input type="password" id="pw-eingabe" autocomplete="off" autocapitalize="off"
+             spellcheck="false" placeholder="Passwort" aria-label="Passwort">
+      <button class="knopf stark" id="k-pw" type="button">Öffnen</button>
+    </div>
+    <label class="merkschalter"><input type="checkbox" id="pw-merken" checked> Auf diesem iPad merken</label>
+    <div id="pw-meldung" class="rueckmeldung" style="display:none"></div>
+  </div>
+</div>
+
+<div class="karte" id="karte-lehrer" role="dialog" aria-modal="true" aria-label="Für die Lehrkraft">
+  <div class="karte-inhalt">
+    <div class="karte-kopf">
+      <h2>Für die Lehrkraft</h2>
+      <button class="knopf klein" id="k-druck" type="button">Drucken</button>
+      <button class="knopf klein" data-schliessen="karte-lehrer" type="button">Schließen</button>
+    </div>
+    <div id="lehrer-inhalt"></div>
+  </div>
+</div>
+<script>
+'use strict';
+/* =====================================================================
+   Energiebank - Kontomodell der Energie, Klasse 7
+   Teil 1: Werkzeug, Konten, Zustand, Navigation
+   ===================================================================== */
+
+var SP = ' ';               /* schmales geschuetztes Leerzeichen */
+var G = 10;                      /* Ortsfaktor 10 N/kg - passend zum Lernzettel */
+
+function $(id){ return document.getElementById(id); }
+function neu(tag, klasse, text){
+  var e = document.createElement(tag);
+  if (klasse) e.className = klasse;
+  if (text !== undefined && text !== null) e.textContent = text;
+  return e;
+}
+function leere(n){ while (n && n.firstChild) n.removeChild(n.firstChild); }
+
+/* Beruehrung: pointerdown statt click, dazu Tastatur fuer Barrierefreiheit. */
+function tippe(node, fn){
+  if (!node) return;
+  node.addEventListener('pointerdown', function(ev){
+    if (ev.button !== undefined && ev.button !== 0) return;
+    ev.preventDefault();
+    fn(ev);
+  });
+  node.addEventListener('keydown', function(ev){
+    if (ev.key === 'Enter' || ev.key === ' ' || ev.key === 'Spacebar'){
+      ev.preventDefault();
+      fn(ev);
+    }
+  });
+}
+
+/* ---------- Zahlen deutsch ---------- */
+function zahl(x, stellen){
+  if (stellen === undefined) stellen = 0;
+  var s = Math.abs(x).toFixed(stellen);
+  var teile = s.split('.');
+  var ganz = teile[0];
+  var gruppen = '';
+  while (ganz.length > 3){
+    gruppen = SP + ganz.slice(-3) + gruppen;
+    ganz = ganz.slice(0, -3);
+  }
+  ganz = ganz + gruppen;
+  var aus = teile.length > 1 ? ganz + ',' + teile[1] : ganz;
+  return (x < 0 ? '−' : '') + aus;
+}
+/* Kontostaende: bis 10 000 J in Joule, darueber in Kilojoule. */
+function joule(x){
+  if (Math.abs(x) >= 10000) return zahl(x / 1000, 1) + SP + 'kJ';
+  return zahl(x, 0) + SP + 'J';
+}
+function prozent(x){ return zahl(x, 0) + SP + '%'; }
+
+/* ---------- Formelsatz ohne Bibliothek ---------- */
+function bruch(zaehler, nenner){
+  return '<span class="bruch"><span class="z">' + zaehler + '</span>' +
+         '<span class="n">' + nenner + '</span></span>';
+}
+function mm(inhalt){ return '<span class="mm">' + inhalt + '</span>'; }
+function v(name){ return '<var>' + name + '</var>'; }
+
+/* =====================================================================
+   Die Konten
+   ===================================================================== */
+var SINNBILD = {
+  hoehe:  '<path d="M4 17h16M8 17V9h6v8" /><path d="M11 6.2 8.6 9h4.8z" fill="currentColor" stroke="none"/>',
+  bewegung: '<circle cx="14" cy="12" r="4" /><path d="M3 9h5M2 12h5M3 15h5" />',
+  spann:  '<path d="M4 12h2l2-4 3 8 3-8 2 4h4" />',
+  chemisch: '<rect x="6" y="4" width="12" height="16" rx="2.5" /><path d="M9.5 4V2.6h5V4" /><path d="M12 8.5v7M8.5 12h7" />',
+  elektrisch: '<path d="M13.5 2 6 13h5l-1.5 9L18 11h-5z" />',
+  licht:  '<circle cx="12" cy="12" r="3.6" /><path d="M12 3v2.4M12 18.6V21M3 12h2.4M18.6 12H21M5.6 5.6l1.7 1.7M16.7 16.7l1.7 1.7M18.4 5.6l-1.7 1.7M7.3 16.7l-1.7 1.7" />',
+  waerme: '<path d="M4 8c2-1.6 4-1.6 6 0s4 1.6 6 0 3.4-1.2 4 0M4 13c2-1.6 4-1.6 6 0s4 1.6 6 0 3.4-1.2 4 0M4 18c2-1.6 4-1.6 6 0s4 1.6 6 0 3.4-1.2 4 0" />'
+};
+function sinnbild(art, groesse){
+  var g = groesse || 20;
+  return '<svg class="sinn" width="' + g + '" height="' + g + '" viewBox="0 0 24 24" fill="none" ' +
+    'stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" ' +
+    'aria-hidden="true">' + SINNBILD[art] + '</svg>';
+}
+
+var KONTEN = {
+  hoehe:      { name:'Höhenenergie',        kurz:'Höhe',       farbe:'var(--k-hoehe)' },
+  bewegung:   { name:'Bewegungsenergie',    kurz:'Bewegung',   farbe:'var(--k-bewegung)' },
+  spann:      { name:'Spannenergie',        kurz:'Spannung',   farbe:'var(--k-spann)' },
+  chemisch:   { name:'chemische Energie',   kurz:'chemisch',   farbe:'var(--k-chemisch)' },
+  elektrisch: { name:'elektrische Energie', kurz:'elektrisch', farbe:'var(--k-elektrisch)' },
+  licht:      { name:'Lichtenergie',        kurz:'Licht',      farbe:'var(--k-licht)' },
+  waerme:     { name:'Wärmeenergie',        kurz:'Wärme',      farbe:'var(--k-waerme)', matt:true }
+};
+
+/* =====================================================================
+   Zustand und Speicher
+   ===================================================================== */
+var Z = {
+  schirm: 'einstieg',
+  szenario: 0,
+  phase: 1,
+  darstellung: 'saeulen',
+  werkstatt: [false, false, false, false],
+  werkstattOffen: 0,
+  geloest: {},
+  konto: { voraussagen: [], erklaeren: [], deuten: [] },
+  entsperrt: false,
+  uebung: 0,
+  modus: 'auto'
+};
+
+function speichere(){
+  try {
+    window.localStorage.setItem('energiebank', JSON.stringify({
+      werkstatt: Z.werkstatt, geloest: Z.geloest, konto: Z.konto,
+      entsperrt: Z.entsperrt, modus: Z.modus
+    }));
+  } catch (e) { /* Privater Modus oder voller Speicher - kein Problem. */ }
+}
+function lade(){
+  try {
+    var roh = window.localStorage.getItem('energiebank');
+    if (!roh) return;
+    var d = JSON.parse(roh);
+    if (d && d.werkstatt) Z.werkstatt = d.werkstatt;
+    if (d && d.geloest) Z.geloest = d.geloest;
+    if (d && d.konto) Z.konto = d.konto;
+    if (d && d.entsperrt === true) Z.entsperrt = true;
+    if (d && d.modus) Z.modus = d.modus;
+  } catch (e) { /* Kaputter Stand - wir starten einfach frisch. */ }
+}
+
+/* =====================================================================
+   Hell und dunkel
+   ===================================================================== */
+function setzeModus(m){
+  Z.modus = m;
+  if (m === 'auto') document.documentElement.removeAttribute('data-modus');
+  else document.documentElement.setAttribute('data-modus', m);
+  var k = $('k-modus');
+  if (k) k.textContent = (m === 'hell') ? 'Dunkel' : (m === 'dunkel' ? 'Automatisch' : 'Hell');
+  speichere();
+}
+
+/* =====================================================================
+   Karten (Merkwissen, Lehrkraft, Schloss)
+   ===================================================================== */
+var kartenStapel = [];
+function oeffneKarte(id){
+  var k = $(id);
+  if (!k) return;
+  k.classList.add('an');
+  kartenStapel.push(id);
+}
+function schliesseKarte(id){
+  var k = $(id);
+  if (!k) return;
+  k.classList.remove('an');
+  var i = kartenStapel.indexOf(id);
+  if (i >= 0) kartenStapel.splice(i, 1);
+}
+
+/* =====================================================================
+   Schloss: Streuwert statt Klartext.
+   Sichtschutz gegen Vorgreifen - keine Sicherheitsmassnahme.
+   crypto.subtle steht ueber file:// nicht zur Verfuegung, darum FNV-1a.
+   ===================================================================== */
+var SCHLUESSEL = 'a5c8ec95';
+function streuwert(s){
+  var h = 2166136261 >>> 0;
+  var t = String(s).toLowerCase().replace(/\s+/g, '');
+  for (var i = 0; i < t.length; i++){
+    h = h ^ (t.charCodeAt(i) & 255);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  return h.toString(16);
+}
+var pwZiel = 'vertiefung';
+var pwVersuche = 0;
+
+function pruefePasswort(){
+  var feld = $('pw-eingabe');
+  var meldung = $('pw-meldung');
+  var eingabe = feld ? feld.value : '';
+  meldung.style.display = 'block';
+  if (streuwert(eingabe) === SCHLUESSEL){
+    Z.entsperrt = true;
+    var merken = $('pw-merken');
+    if (merken && merken.checked) speichere();
+    meldung.className = 'rueckmeldung gut';
+    meldung.innerHTML = '<b>Freigeschaltet.</b> Die Vertiefung und die Lehrkraft-Seite sind jetzt offen.';
+    feld.value = '';
+    pwVersuche = 0;
+    zeichneReiter();
+    saalNachFreischaltung();
+    if (pwZiel === 'lehrer'){
+      window.setTimeout(function(){
+        schliesseKarte('karte-schloss');
+        oeffneKarte('karte-lehrer');
+      }, 550);
+    } else {
+      window.setTimeout(function(){
+        schliesseKarte('karte-schloss');
+        zeigeSchirm('vertiefung');
+      }, 550);
+    }
+  } else {
+    pwVersuche++;
+    meldung.className = 'rueckmeldung acht';
+    meldung.innerHTML = pwVersuche >= 3
+      ? '<b>Das passt noch nicht.</b> Das Passwort bekommst du von deiner Lehrkraft.'
+      : '<b>Das passt noch nicht.</b> Achte auf die Schreibweise.';
+  }
+}
+
+/* =====================================================================
+   Navigation
+   ===================================================================== */
+var SCHIRME = [
+  { id:'einstieg',   titel:'Start' },
+  { id:'werkstatt',  titel:'1 · Werkstatt' },
+  { id:'saal',       titel:'2 · Buchungssaal' },
+  { id:'uebungen',   titel:'3 · Übungen' },
+  { id:'vertiefung', titel:'4 · Vertiefung: Reibung', schloss:true }
+];
+
+function zeichneReiter(){
+  var leiste = $('reiter');
+  leiste.innerHTML = '';
+  SCHIRME.forEach(function(s){
+    var b = neu('button', 'knopf');
+    b.type = 'button';
+    b.setAttribute('role', 'tab');
+    b.setAttribute('aria-selected', Z.schirm === s.id ? 'true' : 'false');
+    if (s.schloss && !Z.entsperrt){
+      b.innerHTML = '<span class="schloss-zeichen">' +
+        '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+        'stroke-width="2.2" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/>' +
+        '<path d="M8.5 11V7.8a3.5 3.5 0 0 1 7 0V11"/></svg></span>' +
+        '<span>' + s.titel + '</span>';
+      b.title = 'Wird von der Lehrkraft freigeschaltet';
+    } else {
+      b.textContent = s.titel;
+    }
+    tippe(b, function(){ zeigeSchirm(s.id); });
+    leiste.appendChild(b);
+  });
+}
+
+function zeigeSchirm(id){
+  if (id === 'vertiefung' && !Z.entsperrt){
+    pwZiel = 'vertiefung';
+    $('schloss-zweck').textContent =
+      'Die Vertiefung wird von der Lehrkraft freigeschaltet. Bitte das Passwort eingeben.';
+    $('pw-meldung').style.display = 'none';
+    oeffneKarte('karte-schloss');
+    var f = $('pw-eingabe');
+    if (f) window.setTimeout(function(){ f.focus(); }, 60);
+    return;
+  }
+  Z.schirm = id;
+  SCHIRME.forEach(function(s){
+    var el = $('s-' + s.id);
+    if (el) el.classList.toggle('an', s.id === id);
+  });
+  zeichneReiter();
+  window.scrollTo(0, 0);
+  if (id === 'saal') saalAktualisieren();
+  if (id === 'uebungen') zeigeUebung();
+  if (id === 'vertiefung') baueVertiefung();
+  if (id === 'einstieg') starteEinstieg();
+}
+</script>
+<script>
+'use strict';
+/* =====================================================================
+   Teil 2: Rechenkern
+   Die Bewegung wird aus den Kraeften integriert (Velocity-Verlet), die
+   Kontostaende werden anschliessend aus dem Zustand berechnet. Die
+   konstante Summe ist damit ein Ergebnis der Rechnung, keine Setzung.
+   ===================================================================== */
+
+var SCHRITTE_JE_S = 240;
+var DT = 1 / SCHRITTE_JE_S;   /* Zeitschritt der Rechnung */
+var PROBE = 2;         /* jede zweite Rechnung wird als Probe gespeichert */
+
+function kopie(o){
+  var n = {}, k;
+  for (k in o) if (Object.prototype.hasOwnProperty.call(o, k)) n[k] = o[k];
+  return n;
+}
+
+/* Bahn aus Stuetzpunkten: Bogenlaenge, Ort und Steigung dy/ds. */
+function machBahn(punkte){
+  var seg = [], ges = 0, i;
+  for (i = 1; i < punkte.length; i++){
+    var dx = punkte[i].x - punkte[i - 1].x;
+    var dy = punkte[i].y - punkte[i - 1].y;
+    var L = Math.sqrt(dx * dx + dy * dy);
+    if (L < 1e-9) continue;
+    seg.push({ s0: ges, L: L, x0: punkte[i - 1].x, y0: punkte[i - 1].y, ex: dx / L, ey: dy / L });
+    ges += L;
+  }
+  function finde(s){
+    if (s <= 0) return seg[0];
+    var lo = 0, hi = seg.length - 1;
+    while (lo < hi){
+      var mi = (lo + hi) >> 1;
+      if (s > seg[mi].s0 + seg[mi].L) lo = mi + 1; else hi = mi;
+    }
+    return seg[lo];
+  }
+  return {
+    laenge: ges,
+    punkte: punkte,
+    ort: function(s){
+      var g = finde(s), d = s - g.s0;
+      if (d < 0) d = 0;
+      if (d > g.L) d = g.L;
+      return { x: g.x0 + g.ex * d, y: g.y0 + g.ey * d };
+    },
+    y: function(s){ return this.ort(s).y; },
+    dyds: function(s){ return finde(s).ey; },
+    ex: function(s){ return finde(s).ex; }
+  };
+}
+
+/* Ein Schritt Velocity-Verlet entlang der Bahn.
+   zusatz(s, v, p, st) liefert eine Kraft laengs der Bahn in Newton. */
+function verlet(st, dt, p, bahn, zusatz){
+  function a(s, vv){
+    var acc = -G * bahn.dyds(s);
+    if (zusatz) acc += zusatz(s, vv, p, st) / p.m;
+    return acc;
+  }
+  var a0 = a(st.s, st.v);
+  var sN = st.s + st.v * dt + 0.5 * a0 * dt * dt;
+  var vH = st.v + 0.5 * a0 * dt;
+  var a1 = a(sN, vH);
+  var vN = vH + 0.5 * a1 * dt;
+  st.ds = sN - st.s;
+  st.s = sN;
+  st.v = vN;
+}
+
+/* Lauf aufbauen: Zustandsproben + Kontostaende. */
+function baueLauf(sz, p){
+  var st = sz.start(p);
+  /* Mindestens 3000 Rechenschritte je Lauf - kurze Vorgaenge wie der Bogenschuss
+     brauchen einen viel kleineren Zeitschritt als eine Achterbahnfahrt. */
+  var dt = Math.min(DT, sz.dauer / 3000);
+  var n = Math.round(sz.dauer / dt);
+  var takt = Math.max(1, Math.round(n / 900));
+  var proben = [], i;
+  for (i = 0; i <= n; i++){
+    if (i % takt === 0) proben.push({ t: i * dt, st: kopie(st) });
+    sz.schritt(st, dt, p);
+  }
+  proben.push({ t: n * dt, st: kopie(st) });
+  var ctx = sz.vorbereiten ? sz.vorbereiten(proben, p) : {};
+  for (i = 0; i < proben.length; i++){
+    proben[i].k = sz.konto(proben[i].st, p, ctx);
+    var summe = 0, key;
+    for (key in proben[i].k) summe += proben[i].k[key];
+    proben[i].summe = summe;
+  }
+  var s0 = proben[0].summe, maxAbw = 0;
+  for (i = 0; i < proben.length; i++){
+    var abw = Math.abs(proben[i].summe - s0);
+    if (abw > maxAbw) maxAbw = abw;
+  }
+  return { proben: proben, ctx: ctx, start: s0, drift: s0 > 0 ? maxAbw / s0 : 0,
+           dtProbe: dt * takt, dauer: sz.dauer, sz: sz, p: p };
+}
+
+function probeBei(lauf, t){
+  var i = Math.round(t / lauf.dtProbe);
+  if (i < 0) i = 0;
+  if (i >= lauf.proben.length) i = lauf.proben.length - 1;
+  return lauf.proben[i];
+}
+/* Ein Haltepunkt soll genau auf dem Ereignis liegen - "berührt das Tuch" muss
+   160 J zeigen und nicht 156 J. Dazu wird der Abschnitt zwischen den beiden
+   Proben, in dem die Bedingung umschlaegt, noch einmal fein durchgerechnet. */
+function feinerTreffer(lauf, pruef, ab){
+  var i = ersteProbe(lauf, pruef, ab);
+  if (i <= 0) return lauf.proben[0];
+  var st = kopie(lauf.proben[i - 1].st);
+  var t0 = lauf.proben[i - 1].t;
+  var dtk = (lauf.proben[i].t - t0) / 400;
+  var tt = t0, k;
+  for (k = 0; k < 400; k++){
+    lauf.sz.schritt(st, dtk, lauf.p);
+    tt += dtk;
+    if (pruef({ st: st })) break;
+  }
+  var kk = lauf.sz.konto(st, lauf.p, lauf.ctx);
+  var summe = 0, key;
+  for (key in kk) summe += kk[key];
+  return { t: tt, st: st, k: kk, summe: summe, i: i };
+}
+function ersteProbe(lauf, pruef, ab){
+  var i = ab || 0;
+  for (; i < lauf.proben.length; i++){
+    if (pruef(lauf.proben[i], i)) return i;
+  }
+  return lauf.proben.length - 1;
+}
+
+/* =====================================================================
+   Zeichenwerkzeug
+   ===================================================================== */
+function richteCanvas(cv, verhaeltnis){
+  var breite = cv.clientWidth || cv.parentNode.clientWidth || 600;
+  /* Vor dem ersten Layout und waehrend des Drehens kann die Breite noch 0 oder
+     winzig sein - dann darf hier nichts Negatives entstehen. */
+  if (!(breite > 200)) breite = 600;
+  var hoehe = Math.round(breite * verhaeltnis);
+  var dpr = window.devicePixelRatio || 1;
+  if (dpr > 2.5) dpr = 2.5;
+  if (cv.width !== Math.round(breite * dpr) || cv.height !== Math.round(hoehe * dpr)){
+    cv.width = Math.round(breite * dpr);
+    cv.height = Math.round(hoehe * dpr);
+  }
+  cv.style.height = hoehe + 'px';
+  var c = cv.getContext('2d');
+  c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { c: c, W: breite, H: hoehe };
+}
+
+/* Weltfenster in Bildpunkte, Seitenverhaeltnis bleibt erhalten. */
+function machSicht(bild, welt, rand){
+  var r = rand === undefined ? 26 : rand;
+  var bw = welt.x1 - welt.x0, bh = welt.y1 - welt.y0;
+  if (r * 3 > bild.H) r = Math.max(2, bild.H / 6);
+  if (r * 3 > bild.W) r = Math.max(2, bild.W / 6);
+  var sx = (bild.W - 2 * r) / bw, sy = (bild.H - 2 * r) / bh;
+  var s = Math.min(sx, sy);
+  if (!(s > 0)) s = 1;
+  var ox = (bild.W - bw * s) / 2, oy = (bild.H - bh * s) / 2;
+  return {
+    c: bild.c, W: bild.W, H: bild.H, s: s,
+    px: function(x){ return ox + (x - welt.x0) * s; },
+    py: function(y){ return bild.H - oy - (y - welt.y0) * s; },
+    pl: function(l){ return l * s; }
+  };
+}
+
+function farbe(name){
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || '#888';
+}
+var FARBEN = {};
+function ladeFarben(){
+  FARBEN = {
+    text: farbe('--text'), text2: farbe('--text2'), text3: farbe('--text3'),
+    linie: farbe('--linie'), linie2: farbe('--linie2'),
+    flaeche: farbe('--flaeche'), flaeche2: farbe('--flaeche2'), bg2: farbe('--bg2'),
+    messing: farbe('--messing'), messing3: farbe('--messing3'),
+    hoehe: farbe('--k-hoehe'), bewegung: farbe('--k-bewegung'), spann: farbe('--k-spann'),
+    chemisch: farbe('--k-chemisch'), elektrisch: farbe('--k-elektrisch'),
+    licht: farbe('--k-licht'), waerme: farbe('--k-waerme'), gut: farbe('--gut')
+  };
+}
+
+function linie(g, x1, y1, x2, y2, f, w, strich){
+  var c = g.c;
+  c.save();
+  c.strokeStyle = f; c.lineWidth = w || 1.5; c.lineCap = 'round';
+  if (strich) c.setLineDash(strich);
+  c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
+  c.restore();
+}
+function beschriftung(g, x, y, txt, f, groesse, ausricht){
+  var c = g.c;
+  c.save();
+  c.fillStyle = f || FARBEN.text2;
+  c.font = (groesse || 12) + 'px ' + '-apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+  c.textAlign = ausricht || 'left';
+  c.textBaseline = 'middle';
+  c.fillText(txt, x, y);
+  c.restore();
+}
+function pfeilLinie(g, x1, y1, x2, y2, f, w){
+  var c = g.c;
+  var dx = x2 - x1, dy = y2 - y1, L = Math.sqrt(dx * dx + dy * dy);
+  if (L < 1) return;
+  var ux = dx / L, uy = dy / L, k = Math.min(9, L * 0.35);
+  c.save();
+  c.strokeStyle = f; c.fillStyle = f; c.lineWidth = w || 2.4; c.lineCap = 'round';
+  c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2 - ux * k * 0.8, y2 - uy * k * 0.8); c.stroke();
+  c.beginPath();
+  c.moveTo(x2, y2);
+  c.lineTo(x2 - ux * k - uy * k * 0.45, y2 - uy * k + ux * k * 0.45);
+  c.lineTo(x2 - ux * k + uy * k * 0.45, y2 - uy * k - ux * k * 0.45);
+  c.closePath(); c.fill();
+  c.restore();
+}
+function nulllinieZeichnen(g, yWelt, text){
+  var y = g.py(yWelt);
+  linie(g, 8, y, g.W - 8, y, FARBEN.linie2, 1.2, [5, 5]);
+  beschriftung(g, 10, y - 10, text, FARBEN.text3, 11);
+}
+function bahnZeichnen(g, punkte, f, w){
+  var c = g.c, i;
+  c.save();
+  c.strokeStyle = f || FARBEN.linie2; c.lineWidth = w || 3; c.lineJoin = 'round'; c.lineCap = 'round';
+  c.beginPath();
+  c.moveTo(g.px(punkte[0].x), g.py(punkte[0].y));
+  for (i = 1; i < punkte.length; i++) c.lineTo(g.px(punkte[i].x), g.py(punkte[i].y));
+  c.stroke();
+  c.restore();
+}
+function kreis(g, x, y, r, fuell, rand, rw){
+  var c = g.c;
+  if (!(r > 0)) return;
+  c.save();
+  c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2);
+  if (fuell){ c.fillStyle = fuell; c.fill(); }
+  if (rand){ c.strokeStyle = rand; c.lineWidth = rw || 2; c.stroke(); }
+  c.restore();
+}
+function kasten(g, x, y, b, h, fuell, rand, r){
+  var c = g.c, rr = r === undefined ? 4 : r;
+  if (!(b > 0) || !(h > 0)) return;
+  if (rr > Math.min(b, h) / 2) rr = Math.min(b, h) / 2;
+  c.save();
+  c.beginPath();
+  if (c.roundRect) c.roundRect(x, y, b, h, rr);
+  else c.rect(x, y, b, h);
+  if (fuell){ c.fillStyle = fuell; c.fill(); }
+  if (rand){ c.strokeStyle = rand; c.lineWidth = 1.6; c.stroke(); }
+  c.restore();
+}
+function himmel(g){
+  var c = g.c;
+  c.save();
+  c.fillStyle = FARBEN.bg2;
+  c.fillRect(0, 0, g.W, g.H);
+  c.restore();
+}
+function erde(g, yWelt){
+  var c = g.c, y = g.py(yWelt);
+  c.save();
+  c.fillStyle = FARBEN.flaeche2;
+  c.fillRect(0, y, g.W, g.H - y);
+  c.restore();
+  linie(g, 0, y, g.W, y, FARBEN.linie2, 2);
+}
+</script>
+<script>
+'use strict';
+/* =====================================================================
+   Teil 3: Szenarien aus der Lebenswelt (Grundmodus, ohne Reibung)
+   ===================================================================== */
+
+var SZENARIEN = [];
+var BAHN_SENKRECHT = machBahn([{ x: 0, y: 0 }, { x: 0, y: 3.4 }]);
+
+function bahnZustand(st, bahn){
+  var o = bahn.ort(st.s);
+  st.x = o.x; st.y = o.y;
+}
+
+/* ------------------------------------------------------------------ 1 */
+SZENARIEN.push({
+  id: 'buch',
+  titel: 'Das Buch fällt aus dem Regal',
+  kurz: 'Buch',
+  anker: 'Du kennst das: Ein Buch rutscht aus dem Regal. Oben liegt es still, unten kommt es mit ' +
+         'einem Knall an. Dazwischen passiert genau eine einzige Buchung.',
+  konten: ['hoehe', 'bewegung'],
+  system: 'Zum System gehören: das Buch und die Erde. Nicht dazu gehört die Hand, die das Buch ' +
+          'vorher ins Regal gestellt hat – sie hat schon vorher eingezahlt.',
+  nulllinie: 'Die Höhe wird ab dem Fußboden gemessen.',
+  modellsatz: 'Der Aufprall selbst ist hier nicht gerechnet: Beim Aufschlag geht die ' +
+              'Bewegungsenergie auf das Wärmekonto – das siehst du in der Vertiefung.',
+  tempoNormal: 0.35, tempoLupe: 0.1,
+  regler: [
+    { id:'m', name:'Masse des Buches', einheit:'kg', min:1, max:4, schritt:1, wert:2,
+      frage:'Verdopple die Masse. Sage voraus, was mit dem Höhenenergie-Konto passiert, bevor du loslässt.' },
+    { id:'h', name:'Höhe des Regalbretts', einheit:'m', min:0.5, max:2.5, schritt:0.5, wert:1.5,
+      frage:'Verdopple die Höhe. Sage voraus, wie sich die Summe ändert.' }
+  ],
+  kette: [
+    { t:'Buch im Regal', k:'hoehe' },
+    { t:'Fallen', k:null },
+    { t:'Buch kurz vor dem Boden', k:'bewegung' }
+  ],
+  ketteText: 'Ein Wandler ist hier nicht nötig: Die Erdanziehung bucht direkt um.',
+  welt: function(p){ return { x0:-1.4, y0:-0.15, x1:1.4, y1:Math.max(2.0, p.h + 0.45) }; },
+  dauer: function(p){ return Math.sqrt(2 * p.h / G); },
+  start: function(p){ var st = { s:p.h, v:0, ds:0, x:0, y:p.h }; return st; },
+  schritt: function(st, dt, p){
+    verlet(st, dt, p, BAHN_SENKRECHT, null);
+    if (st.s < 0){ st.s = 0; }
+    bahnZustand(st, BAHN_SENKRECHT);
+  },
+  konto: function(st, p){
+    return { hoehe: p.m * G * st.s, bewegung: 0.5 * p.m * st.v * st.v };
+  },
+  vorhersage: {
+    text: 'Das Buch ist auf halber Höhe angekommen.',
+    finde: function(lauf, p){
+      return feinerTreffer(lauf, function(pr){ return pr.st.s <= p.h / 2; });
+    }
+  },
+  marken: function(lauf, p){
+    return [
+      { pr:lauf.proben[0], text:'Das Buch liegt im Regal' },
+      { pr:feinerTreffer(lauf, function(pr){ return pr.st.s <= p.h * 0.75; }), text:'Ein Viertel gefallen' },
+      { pr:feinerTreffer(lauf, function(pr){ return pr.st.s <= p.h * 0.5; }), text:'Auf halber Höhe' },
+      { pr:feinerTreffer(lauf, function(pr){ return pr.st.s <= p.h * 0.25; }), text:'Kurz über dem Boden' },
+      { pr:feinerTreffer(lauf, function(pr){ return pr.st.s <= 0.0005; }), text:'Am Boden angekommen' }
+    ];
+  },
+  deutung: [
+    { f:'Deute die mittlere Zeile: Beschreibe in einem Satz, was das Buch in diesem Moment tut.',
+      a:['Es ist auf halber Höhe und schon halb so schnell wie unten.',
+         'Es hat die Hälfte seiner Höhenenergie abgebucht und genauso viel Bewegungsenergie eingezahlt.',
+         'Es liegt still auf dem Boden.'], r:1,
+      e:'Genau: Auf halber Höhe steht auf beiden Konten dieselbe Hälfte. Die Geschwindigkeit ist ' +
+         'dabei übrigens noch nicht die Hälfte – Bewegungsenergie und Geschwindigkeit wachsen nicht gleich schnell.' },
+    { f:'Erkläre, warum in der Spalte „Summe“ überall dieselbe Zahl steht.',
+      a:['Weil das Buch immer gleich schwer bleibt.',
+         'Weil bei jeder Buchung genauso viel eingezahlt wie abgebucht wird.',
+         'Weil die Höhe sich nicht ändert.'], r:1,
+      e:'Jede Buchung hat zwei gleich große Seiten. Was das Höhenkonto verliert, gewinnt das ' +
+         'Bewegungskonto – deshalb bleibt die Summe stehen.' }
+  ],
+  zeichne: function(g, st, p, ctx){
+    himmel(g); erde(g, 0);
+    var bx = g.px(0), by = g.py(st.s);
+    var bh = g.pl(0.055 * p.m + 0.06), bb = g.pl(0.42);
+    /* Regal */
+    var ry = g.py(p.h);
+    kasten(g, g.px(-1.15), ry, g.pl(1.0), g.pl(0.07), FARBEN.linie2, null, 2);
+    linie(g, g.px(-1.12), ry, g.px(-1.12), g.py(0), FARBEN.linie, 4);
+    var bi;
+    for (bi = 0; bi < 3; bi++){
+      kasten(g, g.px(-1.05 + bi * 0.14), ry - g.pl(0.34), g.pl(0.1), g.pl(0.34),
+             bi % 2 ? FARBEN.linie2 : FARBEN.linie, null, 2);
+    }
+    /* Hoehenpfeil */
+    if (st.s > 0.02){
+      var hx = g.px(0.85);
+      linie(g, hx, g.py(0), hx, g.py(st.s), FARBEN.hoehe, 1.2, [4, 4]);
+      pfeilLinie(g, hx, g.py(0), hx, g.py(st.s), FARBEN.hoehe, 1.8);
+      beschriftung(g, hx + 8, (g.py(0) + g.py(st.s)) / 2, zahl(st.s, 2) + SP + 'm', FARBEN.hoehe, 12);
+    }
+    /* Bewegungspfeil */
+    if (st.v < -0.15){
+      var L = Math.min(g.pl(0.6), g.pl(Math.abs(st.v) * 0.045));
+      pfeilLinie(g, bx - g.pl(0.5), by, bx - g.pl(0.5), by + L, FARBEN.bewegung, 2.6);
+      beschriftung(g, bx - g.pl(0.56), by + L / 2, zahl(Math.abs(st.v), 1) + SP + 'm/s',
+                   FARBEN.bewegung, 12, 'right');
+    }
+    /* Buch */
+    var c = g.c;
+    c.save();
+    c.translate(bx, by - bh / 2);
+    c.rotate(Math.min(0.5, (p.h - st.s) * 0.5));
+    kasten(g, -bb / 2, -bh / 2, bb, bh, FARBEN.chemisch, FARBEN.text3, 3);
+    kasten(g, -bb / 2, -bh / 2, g.pl(0.05), bh, FARBEN.messing, null, 2);
+    c.restore();
+    nulllinieZeichnen(g, 0, 'Nulllinie: Fußboden');
+  }
+});
+
+/* ------------------------------------------------------------------ 2 */
+function achterbahnPunkte(h0){
+  var pts = [], x;
+  for (x = 0; x <= 15.0001; x += 0.2) pts.push({ x:x, y:h0 * (1 - Math.sin(Math.PI * x / 30)) });
+  for (x = 15.2; x <= 45.0001; x += 0.2) pts.push({ x:x, y:8 * Math.pow(Math.sin(Math.PI * (x - 15) / 30), 2) });
+  for (x = 45.2; x <= 60.0001; x += 0.2) pts.push({ x:x, y:h0 * Math.pow(Math.sin(Math.PI * (x - 45) / 30), 2) });
+  return pts;
+}
+var abBahnZwischen = {};
+function abBahn(h0){
+  var s = 'h' + h0;
+  if (!abBahnZwischen[s]) abBahnZwischen[s] = machBahn(achterbahnPunkte(h0));
+  return abBahnZwischen[s];
+}
+
+SZENARIEN.push({
+  id: 'achterbahn',
+  titel: 'Die Achterbahn im Heide Park',
+  kurz: 'Achterbahn',
+  anker: 'Unten ist die Achterbahn am schnellsten, und den nächsten Hügel schafft sie nie ganz so ' +
+         'hoch wie den ersten. Das Kontomodell sagt dir genau, warum.',
+  konten: ['hoehe', 'bewegung'],
+  system: 'Zum System gehören: der Wagen und die Erde. Nicht dazu gehört der Kettenlift, der den ' +
+          'Wagen vorher hinaufgezogen hat.',
+  nulllinie: 'Die Höhe wird ab der tiefsten Stelle der Schienen gemessen.',
+  modellsatz: 'Gerechnet wird ohne Reibung. Deshalb kommt der Wagen am Ende genau wieder auf ' +
+              'Starthöhe – in Wirklichkeit bleibt er ein Stück darunter.',
+  tempoNormal: 1, tempoLupe: 0.35,
+  regler: [
+    { id:'m', name:'Masse des Wagens', einheit:'kg', min:300, max:700, schritt:100, wert:500,
+      frage:'Ändere die Masse. Sage voraus, ob der Wagen dann höher kommt.' },
+    { id:'h', name:'Starthöhe', einheit:'m', min:9, max:15, schritt:1, wert:12,
+      frage:'Stelle 9 m ein. Beobachte, wie knapp es über dem zweiten Hügel wird.' }
+  ],
+  kette: [
+    { t:'Wagen oben (Höhenenergie)', k:'hoehe' },
+    { t:'Talfahrt', k:null },
+    { t:'Wagen unten (Bewegungsenergie)', k:'bewegung' }
+  ],
+  ketteText: 'Auf dem zweiten Hügel läuft die Kette rückwärts: Bewegungsenergie wird wieder zu Höhenenergie.',
+  welt: function(p){ return { x0:-3, y0:-1.6, x1:63, y1:p.h + 2.5 }; },
+  dauer: function(p){ return 17; },
+  start: function(p){
+    var b = abBahn(p.h);
+    var st = { s:0, v:0, ds:0, x:0, y:p.h };
+    return st;
+  },
+  schritt: function(st, dt, p){
+    var b = abBahn(p.h);
+    verlet(st, dt, p, b, null);
+    /* An den Bahnenden wird gespiegelt - Anhalten wuerde Energie vernichten. */
+    if (st.s < 0){ st.s = -st.s; st.v = -st.v; }
+    if (st.s > b.laenge){ st.s = 2 * b.laenge - st.s; st.v = -st.v; }
+    bahnZustand(st, b);
+  },
+  konto: function(st, p){
+    return { hoehe: p.m * G * st.y, bewegung: 0.5 * p.m * st.v * st.v };
+  },
+  vorhersage: {
+    text: 'Der Wagen ist oben auf dem zweiten Hügel angekommen – genau 8 m über dem Tal.',
+    finde: function(lauf, p){
+      return feinerTreffer(lauf, function(pr){ return pr.st.x >= 30; });
+    }
+  },
+  marken: function(lauf, p){
+    var tal = feinerTreffer(lauf, function(pr){ return pr.st.x >= 15; });
+    var huegel = feinerTreffer(lauf, function(pr){ return pr.st.x >= 30; });
+    var tal2 = feinerTreffer(lauf, function(pr){ return pr.st.x >= 45; }, huegel.i);
+    var wand = feinerTreffer(lauf, function(pr){ return pr.st.v <= 0; }, tal2.i + 4);
+    return [
+      { pr:lauf.proben[0], text:'Start oben auf dem ersten Hügel' },
+      { pr:tal, text:'Unten im Tal' },
+      { pr:huegel, text:'Oben auf dem zweiten Hügel (8 m)' },
+      { pr:tal2, text:'Wieder unten im Tal' },
+      { pr:wand, text:'Am Gegenhang – Umkehrpunkt' }
+    ];
+  },
+  deutung: [
+    { f:'Deute die Zeile „Oben auf dem zweiten Hügel“: Erkläre, warum dort beide Konten gefüllt sind.',
+      a:['Weil der Wagen dort steht.',
+         'Weil ein Teil der Bewegungsenergie zurück auf das Höhenkonto gebucht wurde, aber nicht alles.',
+         'Weil der Hügel niedriger ist als der Start.'], r:1,
+      e:'Der zweite Hügel ist niedriger als der Start. Deshalb wird nur ein Teil zurückgebucht – ' +
+         'der Rest bleibt Bewegungsenergie, und der Wagen fährt weiter.' },
+    { f:'Begründe, warum der Wagen einen Hügel von 15 m Höhe nicht schaffen kann.',
+      a:['Weil der Wagen zu schwer ist.',
+         'Weil das Höhenkonto dafür mehr bräuchte, als überhaupt auf allen Konten zusammen liegt.',
+         'Weil die Schienen zu steil wären.'], r:1,
+      e:'Für 15 m bräuchte das Höhenkonto mehr, als die Gesamtsumme hergibt. Kein Konto kann ' +
+         'sich Energie leihen – deshalb ist bei der Starthöhe Schluss.' }
+  ],
+  zeichne: function(g, st, p, ctx){
+    himmel(g);
+    var b = abBahn(p.h), pts = b.punkte, i;
+    erde(g, -1.6);
+    /* Stuetzen */
+    for (i = 0; i < pts.length; i += 12){
+      linie(g, g.px(pts[i].x), g.py(pts[i].y), g.px(pts[i].x), g.py(-1.6), FARBEN.linie, 1.2);
+    }
+    bahnZeichnen(g, pts, FARBEN.linie2, 3.5);
+    /* Hoehenmarken */
+    linie(g, g.px(30) - g.pl(3), g.py(8), g.px(30) + g.pl(3), g.py(8), FARBEN.text3, 1, [3, 3]);
+    beschriftung(g, g.px(30), g.py(8) - 11, '8' + SP + 'm', FARBEN.text3, 11, 'center');
+    linie(g, g.px(0), g.py(p.h), g.px(6), g.py(p.h), FARBEN.text3, 1, [3, 3]);
+    beschriftung(g, g.px(0.4), g.py(p.h) - 11, zahl(p.h, 0) + SP + 'm', FARBEN.text3, 11);
+    /* Wagen */
+    var wx = g.px(st.x), wy = g.py(st.y);
+    var neig = Math.atan2(-b.dyds(st.s), Math.sqrt(Math.max(0, 1 - b.dyds(st.s) * b.dyds(st.s))));
+    var c = g.c;
+    c.save();
+    c.translate(wx, wy);
+    c.rotate(neig);
+    var wb = g.pl(3.4), wh = g.pl(2.0);
+    kasten(g, -wb / 2, -wh - g.pl(0.35), wb, wh, FARBEN.messing, null, 4);
+    kasten(g, -wb / 2 + g.pl(0.3), -wh, wb - g.pl(0.6), wh * 0.5, FARBEN.bg2, null, 3);
+    kreis(g, -wb * 0.28, -g.pl(0.35), g.pl(0.42), FARBEN.text3);
+    kreis(g, wb * 0.28, -g.pl(0.35), g.pl(0.42), FARBEN.text3);
+    c.restore();
+    /* Tempo */
+    if (Math.abs(st.v) > 0.4){
+      var vr = Math.sign(st.v) * b.ex(st.s);
+      pfeilLinie(g, wx, wy - g.pl(3.2), wx + vr * Math.min(g.pl(9), g.pl(Math.abs(st.v) * 0.6)),
+                 wy - g.pl(3.2), FARBEN.bewegung, 2.4);
+      beschriftung(g, wx, wy - g.pl(4.4), zahl(Math.abs(st.v) * 3.6, 0) + SP + 'km/h',
+                   FARBEN.bewegung, 12, 'center');
+    }
+    nulllinieZeichnen(g, 0, 'Nulllinie: tiefste Stelle der Schienen');
+  }
+});
+
+/* ------------------------------------------------------------------ 3 */
+var SCHAUKEL_L = 2.5;
+var SCHAUKEL_BAHN = (function(){
+  var pts = [], th;
+  for (th = -1.3; th <= 1.3001; th += 0.004){
+    pts.push({ x:SCHAUKEL_L * Math.sin(th), y:SCHAUKEL_L * (1 - Math.cos(th)) });
+  }
+  return machBahn(pts);
+})();
+
+SZENARIEN.push({
+  id: 'schaukel',
+  titel: 'Die Schaukel auf dem Schulhof',
+  kurz: 'Schaukel',
+  anker: 'Oben an den Umkehrpunkten steht die Schaukel für einen Augenblick still, unten ist sie am ' +
+         'schnellsten. Und wer anschubst, zahlt aus dem eigenen Konto ein.',
+  konten: ['hoehe', 'bewegung', 'chemisch'],
+  aussen: ['chemisch'],
+  system: 'Zum System gehören: Kind, Schaukel und Erde. Das chemische Konto des anschiebenden ' +
+          'Freundes liegt außerhalb – gestrichelt dargestellt.',
+  nulllinie: 'Die Höhe wird ab dem tiefsten Punkt der Schaukel gemessen.',
+  modellsatz: 'Gerechnet wird ohne Reibung und ohne Luftwiderstand. Eine echte Schaukel wird ' +
+              'von allein langsamer.',
+  tempoNormal: 1, tempoLupe: 0.3,
+  regler: [
+    { id:'m', name:'Masse des Kindes', einheit:'kg', min:25, max:55, schritt:5, wert:40,
+      frage:'Ändere die Masse. Sage voraus, ob die Schaukel dann höher kommt.' },
+    { id:'h', name:'Anfangshöhe', einheit:'m', min:0.2, max:1.2, schritt:0.2, wert:0.8,
+      frage:'Verdopple die Anfangshöhe. Sage voraus, was mit der Summe passiert.' },
+    { id:'schub', name:'Anschub von außen', einheit:'J', min:0, max:120, schritt:60, wert:0,
+      frage:'Schalte den Anschub ein. Beobachte, welches Konto dabei kleiner wird.' }
+  ],
+  kette: [
+    { t:'Schaukel oben', k:'hoehe' },
+    { t:'Schwung', k:null },
+    { t:'Schaukel unten', k:'bewegung' }
+  ],
+  ketteText: 'Die Kette läuft hin und her: Höhe → Bewegung → Höhe → Bewegung … immer im Kreis.',
+  welt: function(p){ return { x0:-2.9, y0:-0.35, x1:2.9, y1:3.4 }; },
+  dauer: function(p){ return 8; },
+  start: function(p){
+    var th0 = -Math.acos(1 - p.h / SCHAUKEL_L);
+    var s0 = SCHAUKEL_L * (th0 + 1.3);
+    var st = { s:s0, v:0, ds:0, x:0, y:p.h, chem:360, geschubst:0 };
+    bahnZustand(st, SCHAUKEL_BAHN);
+    return st;
+  },
+  schritt: function(st, dt, p){
+    verlet(st, dt, p, SCHAUKEL_BAHN, null);
+    bahnZustand(st, SCHAUKEL_BAHN);
+    /* Anschub: eine einzige Buchung ueber die Systemgrenze, im tiefsten Punkt. */
+    if (p.schub > 0 && st.geschubst === 0 && st.v > 0 && st.y <= 0.004){
+      var eNeu = 0.5 * p.m * st.v * st.v + p.schub;
+      st.v = Math.sqrt(2 * eNeu / p.m);
+      st.chem -= p.schub;
+      st.geschubst = 1;
+    }
+  },
+  konto: function(st, p){
+    return {
+      hoehe: p.m * G * st.y,
+      bewegung: 0.5 * p.m * st.v * st.v,
+      chemisch: st.chem
+    };
+  },
+  vorhersage: {
+    text: 'Die Schaukel ist auf halber Höhe – auf dem Weg nach unten.',
+    finde: function(lauf, p){
+      return feinerTreffer(lauf, function(pr){ return pr.st.y <= p.h / 2; });
+    }
+  },
+  marken: function(lauf, p){
+    var halb = feinerTreffer(lauf, function(pr){ return pr.st.y <= p.h / 2; });
+    var unten = feinerTreffer(lauf, function(pr){ return pr.st.v > 0 && pr.st.x >= 0; });
+    var oben = feinerTreffer(lauf, function(pr){ return pr.st.v <= 0; }, unten.i + 6);
+    var zurueck = feinerTreffer(lauf, function(pr){ return pr.st.v >= 0; }, oben.i + 6);
+    return [
+      { pr:lauf.proben[0], text:'Start: ganz oben, Schaukel steht still' },
+      { pr:halb, text:'Auf halber Höhe' },
+      { pr:unten, text:'Ganz unten, größte Geschwindigkeit' },
+      { pr:oben, text:'Umkehrpunkt auf der anderen Seite' },
+      { pr:zurueck, text:'Zurück auf dem Rückweg' }
+    ];
+  },
+  deutung: [
+    { f:'Deute die Zeile „Ganz unten“: Erkläre, warum das Höhenkonto dort leer ist.',
+      a:['Weil die Schaukel dort am schnellsten ist.',
+         'Weil die Schaukel dort auf der Nulllinie ist – von dort aus wird die Höhe gemessen.',
+         'Weil dort Energie verloren geht.'], r:1,
+      e:'Der tiefste Punkt ist die Nulllinie. Dort steht auf dem Höhenkonto null – und die ganze ' +
+         'Summe liegt auf dem Bewegungskonto.' },
+    { f:'Schalte den Anschub ein und beurteile: Woher kommen die zusätzlichen 120 J?',
+      a:['Sie entstehen beim Schubsen neu.',
+         'Sie kommen vom chemischen Konto des Freundes – das liegt außerhalb der Systemgrenze.',
+         'Sie kommen aus dem Bewegungskonto.'], r:1,
+      e:'Auch hier gilt die Regel: Nichts entsteht neu. Der Freund zahlt aus seinem eigenen ' +
+         'chemischen Konto ein – deshalb wird es genau um 120 J kleiner.' }
+  ],
+  zeichne: function(g, st, p, ctx){
+    himmel(g); erde(g, -0.35);
+    var ax = g.px(0), ay = g.py(SCHAUKEL_L);
+    /* Gestell */
+    linie(g, g.px(-1.9), g.py(-0.35), ax - g.pl(0.06), ay, FARBEN.linie2, 4);
+    linie(g, g.px(1.9), g.py(-0.35), ax + g.pl(0.06), ay, FARBEN.linie2, 4);
+    linie(g, g.px(-1.0), ay, g.px(1.0), ay, FARBEN.linie2, 4);
+    /* Bogen */
+    var i, pts = SCHAUKEL_BAHN.punkte;
+    var c = g.c;
+    c.save();
+    c.strokeStyle = FARBEN.linie; c.lineWidth = 1.2; c.setLineDash([4, 5]);
+    c.beginPath();
+    for (i = 0; i < pts.length; i += 4){
+      var X = g.px(pts[i].x), Y = g.py(pts[i].y);
+      if (i === 0) c.moveTo(X, Y); else c.lineTo(X, Y);
+    }
+    c.stroke(); c.restore();
+    /* Seile und Sitz */
+    var sx = g.px(st.x), sy = g.py(st.y);
+    linie(g, ax, ay, sx, sy, FARBEN.text3, 2);
+    kasten(g, sx - g.pl(0.3), sy - g.pl(0.05), g.pl(0.6), g.pl(0.1), FARBEN.chemisch, null, 3);
+    /* Kind */
+    var kopfR = g.pl(0.17);
+    kreis(g, sx, sy - g.pl(0.62), kopfR, FARBEN.hoehe);
+    linie(g, sx, sy - g.pl(0.45), sx, sy - g.pl(0.05), FARBEN.hoehe, g.pl(0.16));
+    linie(g, sx, sy - g.pl(0.05), sx + g.pl(0.42), sy + g.pl(0.12), FARBEN.hoehe, g.pl(0.1));
+    /* Hoehenmarke */
+    if (st.y > 0.02){
+      linie(g, sx, g.py(0), sx, sy, FARBEN.hoehe, 1.2, [4, 4]);
+      beschriftung(g, sx + 8, (g.py(0) + sy) / 2, zahl(st.y, 2) + SP + 'm', FARBEN.hoehe, 12);
+    }
+    /* Anschub-Hinweis */
+    if (p.schub > 0 && st.geschubst === 0){
+      beschriftung(g, g.px(-2.7), g.py(2.9), 'Der Freund wartet unten und schiebt an: ' +
+        p.schub + SP + 'J', FARBEN.text3, 12);
+    } else if (p.schub > 0){
+      beschriftung(g, g.px(-2.7), g.py(2.9), 'Angeschoben: ' + p.schub +
+        SP + 'J sind über die Systemgrenze gekommen.', FARBEN.gut, 12);
+    }
+    nulllinieZeichnen(g, 0, 'Nulllinie: tiefster Punkt der Schaukel');
+  }
+});
+</script>
+<script>
+'use strict';
+/* ------------------------------------------------------------------ 4 */
+var TRAMPOLIN_TUCH = 1.0;
+var TRAMPOLIN_K = 4500;
+var TRAMPOLIN_BAHN = machBahn([{ x:0, y:0 }, { x:0, y:2.6 }]);
+
+SZENARIEN.push({
+  id: 'trampolin',
+  titel: 'Das Trampolin im Garten',
+  kurz: 'Trampolin',
+  anker: 'Beim Trampolinspringen wechselt die Energie dreimal das Konto, und das in weniger als ' +
+         'einer Sekunde. Im tiefsten Punkt steht das Kind still – und trotzdem ist die Summe da.',
+  konten: ['hoehe', 'bewegung', 'spann'],
+  system: 'Zum System gehören: Kind, Sprungtuch und Erde. Die Muskelarbeit des Kindes ist hier ' +
+          'ausgeschaltet – es lässt sich nur fallen.',
+  nulllinie: 'Die Höhe wird ab dem tiefsten Punkt des Sprungtuchs gemessen.',
+  modellsatz: 'Gerechnet wird ohne Reibung. Deshalb springt das Kind immer wieder gleich hoch – ' +
+              'ein echtes Trampolin wird von allein niedriger.',
+  tempoNormal: 0.3, tempoLupe: 0.1,
+  regler: [
+    { id:'m', name:'Masse des Kindes', einheit:'kg', min:30, max:50, schritt:5, wert:40,
+      frage:'Ändere die Masse. Beobachte, wie tief das Tuch dann einfedert.' },
+    { id:'h', name:'Fallhöhe über dem Tuch', einheit:'m', min:0.3, max:0.7, schritt:0.1, wert:0.5,
+      frage:'Sage voraus, wie sich die Summe ändert, wenn du die Fallhöhe vergrößerst.' }
+  ],
+  kette: [
+    { t:'oben (Höhe)', k:'hoehe' },
+    { t:'Fall', k:null },
+    { t:'kurz über dem Tuch (Bewegung)', k:'bewegung' },
+    { t:'Tuch federt', k:null },
+    { t:'tiefster Punkt (Spannung)', k:'spann' }
+  ],
+  ketteText: 'Und dann rückwärts: Spannenergie → Bewegungsenergie → Höhenenergie.',
+  welt: function(p){ return { x0:-1.6, y0:0.15, x1:1.6, y1:TRAMPOLIN_TUCH + p.h + 0.85 }; },
+  dauer: function(p){ return 2.9; },
+  start: function(p){
+    var st = { s:TRAMPOLIN_TUCH + p.h, v:0, ds:0, x:0, y:0 };
+    bahnZustand(st, TRAMPOLIN_BAHN);
+    return st;
+  },
+  schritt: function(st, dt, p){
+    verlet(st, dt, p, TRAMPOLIN_BAHN, function(s){
+      return s < TRAMPOLIN_TUCH ? TRAMPOLIN_K * (TRAMPOLIN_TUCH - s) : 0;
+    });
+    bahnZustand(st, TRAMPOLIN_BAHN);
+  },
+  vorbereiten: function(proben, p){
+    var min = 1e9, i;
+    for (i = 0; i < proben.length; i++) if (proben[i].st.s < min) min = proben[i].st.s;
+    return { yNull: min };
+  },
+  konto: function(st, p, ctx){
+    var d = TRAMPOLIN_TUCH - st.s;
+    return {
+      hoehe: p.m * G * (st.s - ctx.yNull),
+      bewegung: 0.5 * p.m * st.v * st.v,
+      spann: d > 0 ? 0.5 * TRAMPOLIN_K * d * d : 0
+    };
+  },
+  vorhersage: {
+    text: 'Das Kind berührt gerade das Sprungtuch – das Tuch ist noch nicht eingefedert.',
+    finde: function(lauf, p){
+      return feinerTreffer(lauf, function(pr){ return pr.st.s <= TRAMPOLIN_TUCH; });
+    }
+  },
+  marken: function(lauf, p){
+    var tuch = feinerTreffer(lauf, function(pr){ return pr.st.s <= TRAMPOLIN_TUCH; });
+    var tief = feinerTreffer(lauf, function(pr){ return pr.st.v >= 0; }, tuch.i + 2);
+    var raus = feinerTreffer(lauf, function(pr){ return pr.st.s >= TRAMPOLIN_TUCH; }, tief.i + 2);
+    var oben = feinerTreffer(lauf, function(pr){ return pr.st.v <= 0; }, raus.i + 2);
+    return [
+      { pr:lauf.proben[0], text:'Start: das Kind lässt sich fallen' },
+      { pr:tuch, text:'Berührt das Tuch' },
+      { pr:tief, text:'Tiefster Punkt – das Kind steht still' },
+      { pr:raus, text:'Verlässt das Tuch wieder' },
+      { pr:oben, text:'Höchster Punkt des Rücksprungs' }
+    ];
+  },
+  deutung: [
+    { f:'Deute die Zeile „Tiefster Punkt“: Das Kind steht still. Erkläre, wo die Energie steckt.',
+      a:['Sie ist kurz verschwunden und kommt gleich zurück.',
+         'Sie liegt vollständig auf dem Spannenergie-Konto des Tuchs.',
+         'Sie ist auf das Wärmekonto gegangen.'], r:1,
+      e:'Stillstehen heißt nicht energielos. Die ganze Summe liegt im gespannten Tuch – deshalb ' +
+         'schleudert es das Kind gleich wieder hoch.' },
+    { f:'Erkläre, warum das Kind ohne Muskelarbeit nie höher springt als seine Fallhöhe.',
+      a:['Weil das Tuch nicht stark genug ist.',
+         'Weil kein Konto mehr hergeben kann, als insgesamt da ist.',
+         'Weil die Luft bremst.'], r:1,
+      e:'Ohne Einzahlung von außen bleibt die Summe gleich. Für eine größere Höhe bräuchte das ' +
+         'Höhenkonto mehr, als überhaupt vorhanden ist. Wer höher will, muss mit den Beinen ' +
+         'einzahlen – aus dem eigenen chemischen Konto.' }
+  ],
+  zeichne: function(g, st, p, ctx){
+    himmel(g);
+    var d = Math.max(0, TRAMPOLIN_TUCH - st.s);
+    var yT = g.py(TRAMPOLIN_TUCH - d);
+    /* Rahmen */
+    var lx = g.px(-1.15), rx = g.px(1.15);
+    linie(g, lx, g.py(TRAMPOLIN_TUCH), lx, g.py(0.2), FARBEN.linie2, 4);
+    linie(g, rx, g.py(TRAMPOLIN_TUCH), rx, g.py(0.2), FARBEN.linie2, 4);
+    linie(g, g.px(-1.35), g.py(0.2), g.px(1.35), g.py(0.2), FARBEN.linie2, 3);
+    /* Tuch als Kurve */
+    var c = g.c;
+    c.save();
+    c.strokeStyle = d > 0.005 ? FARBEN.spann : FARBEN.linie2;
+    c.lineWidth = 4; c.lineCap = 'round';
+    c.beginPath();
+    c.moveTo(lx, g.py(TRAMPOLIN_TUCH));
+    c.quadraticCurveTo(g.px(0), yT + (yT - g.py(TRAMPOLIN_TUCH)), rx, g.py(TRAMPOLIN_TUCH));
+    c.stroke();
+    c.restore();
+    /* Federn */
+    var fi;
+    for (fi = 0; fi < 5; fi++){
+      var fx = -1.05 + fi * 0.1;
+      linie(g, g.px(-1.15), g.py(TRAMPOLIN_TUCH), g.px(-0.95), g.py(TRAMPOLIN_TUCH), FARBEN.linie, 1);
+    }
+    /* Kind */
+    var kx = g.px(0), ky = g.py(st.s);
+    kreis(g, kx, ky - g.pl(0.62), g.pl(0.17), FARBEN.hoehe);
+    linie(g, kx, ky - g.pl(0.45), kx, ky - g.pl(0.06), FARBEN.hoehe, g.pl(0.16));
+    linie(g, kx, ky - g.pl(0.06), kx - g.pl(0.16), ky, FARBEN.hoehe, g.pl(0.1));
+    linie(g, kx, ky - g.pl(0.06), kx + g.pl(0.16), ky, FARBEN.hoehe, g.pl(0.1));
+    if (d > 0.01){
+      beschriftung(g, g.px(1.5), yT, 'Tuch: ' + zahl(d, 2) + SP + 'm', FARBEN.spann, 12, 'right');
+    }
+    nulllinieZeichnen(g, ctx ? ctx.yNull : 0.6, 'Nulllinie: tiefster Punkt des Tuchs');
+  }
+});
+
+/* ------------------------------------------------------------------ 5 */
+var BOGEN_BAHN = machBahn([{ x:0, y:1.2 }, { x:4, y:1.2 }]);
+var BOGEN_ZUG = 0.6;
+
+SZENARIEN.push({
+  id: 'bogen',
+  titel: 'Pfeil und Bogen',
+  kurz: 'Bogen',
+  anker: 'Der gespannte Bogen sieht ruhig aus – und ist doch randvoll. Beim Loslassen wird das ' +
+         'Spannkonto in weniger als einer fünfzigstel Sekunde leer geräumt.',
+  konten: ['spann', 'bewegung'],
+  system: 'Zum System gehören: Bogen und Pfeil. Der Pfeil fliegt waagerecht – die Höhe ändert ' +
+          'sich nicht, deshalb gibt es hier kein Höhenkonto.',
+  nulllinie: 'Der Pfeil fliegt waagerecht, es gibt keine Höhenänderung.',
+  modellsatz: 'Ohne Luftwiderstand gerechnet, und die Zeit ist stark gedehnt: In Wirklichkeit ' +
+              'dauert der ganze Vorgang etwa eine fünfzehntel Sekunde.',
+  tempoNormal: 0.02, tempoLupe: 0.006,
+  regler: [
+    { id:'e0', name:'Spannenergie im Bogen', einheit:'J', min:40, max:100, schritt:20, wert:60,
+      frage:'Verdopple die Spannenergie. Sage voraus, was mit dem Bewegungskonto passiert.' },
+    { id:'m', name:'Masse des Pfeils', einheit:'kg', min:0.02, max:0.05, schritt:0.01, wert:0.03,
+      frage:'Nimm einen schwereren Pfeil. Beobachte das Bewegungskonto – und die Geschwindigkeit.' }
+  ],
+  kette: [
+    { t:'gespannter Bogen', k:'spann' },
+    { t:'Sehne schnellt vor', k:null },
+    { t:'Pfeil fliegt', k:'bewegung' }
+  ],
+  ketteText: 'Der Bogen ist der Energiewandler: Er wandelt Spannenergie in Bewegungsenergie.',
+  welt: function(p){ return { x0:-0.9, y0:0.2, x1:4.1, y1:2.6 }; },
+  dauer: function(p){
+    var k = p.e0 / (BOGEN_ZUG * BOGEN_ZUG / 2);
+    var om = Math.sqrt(k / p.m);
+    var v = Math.sqrt(2 * p.e0 / p.m);
+    return (Math.PI / 2) / om + 3.3 / v + 0.004;
+  },
+  start: function(p){
+    var st = { s:0, v:0, ds:0, x:0, y:1.2 };
+    return st;
+  },
+  schritt: function(st, dt, p){
+    var k = p.e0 / (BOGEN_ZUG * BOGEN_ZUG / 2);
+    verlet(st, dt, p, BOGEN_BAHN, function(s){
+      return s < BOGEN_ZUG ? k * (BOGEN_ZUG - s) : 0;
+    });
+    if (st.s > 3.95) st.s = 3.95;
+    bahnZustand(st, BOGEN_BAHN);
+  },
+  konto: function(st, p){
+    var k = p.e0 / (BOGEN_ZUG * BOGEN_ZUG / 2);
+    var d = BOGEN_ZUG - st.s;
+    return {
+      spann: d > 0 ? 0.5 * k * d * d : 0,
+      bewegung: 0.5 * p.m * st.v * st.v
+    };
+  },
+  vorhersage: {
+    text: 'Die Sehne hat den Pfeil halb so weit vorgeschoben, wie sie ausgezogen war.',
+    finde: function(lauf, p){
+      return feinerTreffer(lauf, function(pr){ return pr.st.s >= BOGEN_ZUG / 2; });
+    }
+  },
+  marken: function(lauf, p){
+    return [
+      { pr:lauf.proben[0], text:'Bogen voll gespannt, Pfeil in Ruhe' },
+      { pr:feinerTreffer(lauf, function(pr){ return pr.st.s >= BOGEN_ZUG * 0.25; }),
+        text:'Ein Viertel des Sehnenwegs' },
+      { pr:feinerTreffer(lauf, function(pr){ return pr.st.s >= BOGEN_ZUG / 2; }),
+        text:'Halber Weg der Sehne' },
+      { pr:feinerTreffer(lauf, function(pr){ return pr.st.s >= BOGEN_ZUG; }),
+        text:'Pfeil verlässt die Sehne' },
+      { pr:lauf.proben[lauf.proben.length - 1], text:'Freier Flug' }
+    ];
+  },
+  deutung: [
+    { f:'Deute die Zeile „Halber Weg der Sehne“: Auf halbem Weg liegen schon drei Viertel im ' +
+         'Bewegungskonto. Erkläre, wie das sein kann.',
+      a:['Weil der Bogen kaputt ist.',
+         'Weil die Sehne am Anfang viel stärker schiebt als am Ende – der Abbau ist nicht gleichmäßig.',
+         'Weil ein Viertel auf das Wärmekonto gegangen ist.'], r:1,
+      e:'Auf halbem Weg ist die Sehne nur noch halb so weit ausgezogen, das Spannkonto enthält aber ' +
+         'nur noch ein Viertel. Die Spannenergie hängt nicht einfach am Weg, sondern wächst viel ' +
+         'schneller als er.' },
+    { f:'Nimm einen schwereren Pfeil und beurteile: Was ändert sich am Bewegungskonto, was an der ' +
+         'Geschwindigkeit?',
+      a:['Beides wird kleiner.',
+         'Das Bewegungskonto bleibt gleich groß, die Geschwindigkeit wird kleiner.',
+         'Beides bleibt gleich.'], r:1,
+      e:'Das Spannkonto gibt immer denselben Betrag ab, also ist auch das Bewegungskonto gleich ' +
+         'groß. Verteilt auf mehr Masse bedeutet das aber weniger Geschwindigkeit.' }
+  ],
+  zeichne: function(g, st, p, ctx){
+    himmel(g); erde(g, 0.2);
+    var c = g.c;
+    var d = Math.max(0, BOGEN_ZUG - st.s);
+    var bx = g.px(-0.35);
+    /* Bogen */
+    c.save();
+    c.strokeStyle = FARBEN.chemisch; c.lineWidth = 5; c.lineCap = 'round';
+    c.beginPath();
+    c.moveTo(bx, g.py(1.9));
+    c.quadraticCurveTo(bx - g.pl(0.55), g.py(1.2), bx, g.py(0.5));
+    c.stroke();
+    c.restore();
+    /* Sehne */
+    var sx = g.px(-0.35 + (BOGEN_ZUG - d) * 0.55);
+    linie(g, bx, g.py(1.9), sx, g.py(1.2), d > 0.01 ? FARBEN.spann : FARBEN.text3, 2);
+    linie(g, bx, g.py(0.5), sx, g.py(1.2), d > 0.01 ? FARBEN.spann : FARBEN.text3, 2);
+    /* Pfeil */
+    var px0 = g.px(st.x), py0 = g.py(1.2);
+    linie(g, px0 - g.pl(0.55), py0, px0, py0, FARBEN.text2, 3);
+    c.save();
+    c.fillStyle = FARBEN.messing;
+    c.beginPath();
+    c.moveTo(px0 + g.pl(0.09), py0);
+    c.lineTo(px0 - g.pl(0.05), py0 - g.pl(0.06));
+    c.lineTo(px0 - g.pl(0.05), py0 + g.pl(0.06));
+    c.closePath(); c.fill();
+    c.restore();
+    if (Math.abs(st.v) > 1){
+      beschriftung(g, px0, py0 - g.pl(0.35), zahl(st.v, 0) + SP + 'm/s', FARBEN.bewegung, 13, 'center');
+    }
+    beschriftung(g, g.px(-0.8), g.py(2.45), 'Zeitlupe – der echte Vorgang dauert etwa ' +
+      'eine fünfzehntel Sekunde.', FARBEN.text3, 11);
+  }
+});
+
+/* ================= VERTIEFUNG: mit Reibung ================= */
+
+/* ------------------------------------------------------------------ 6 */
+var RAD_BAHN = (function(){
+  var pts = [], x;
+  for (x = 0; x <= 60.0001; x += 0.5) pts.push({ x:x, y:12 * (1 - x / 60) });
+  for (x = 61; x <= 90.0001; x += 1) pts.push({ x:x, y:0 });
+  return machBahn(pts);
+})();
+
+SZENARIEN.push({
+  id: 'fahrrad',
+  titel: 'Mit dem Rad den Berg hinunter',
+  kurz: 'Fahrrad',
+  vertiefung: true,
+  anker: 'Du fährst bergab und bremst, damit du nicht zu schnell wirst. Fass danach vorsichtig ' +
+         'an die Bremsscheibe: Sie ist heiß. Genau dorthin ist die Höhenenergie gegangen.',
+  konten: ['hoehe', 'bewegung', 'waerme'],
+  system: 'Zum System gehören: Rad, Fahrerin, Bremse, Luft und Erde. Die Wärme bleibt im System – ' +
+          'sie ist nicht weg.',
+  nulllinie: 'Die Höhe wird ab dem Fuß des Berges gemessen.',
+  modellsatz: 'Jetzt wird mit Reibung gerechnet: Rollreibung, Luftwiderstand und Bremse. Die ' +
+              'entzogene Energie wird Schritt für Schritt auf das Wärmekonto gebucht.',
+  tempoNormal: 1, tempoLupe: 0.35,
+  regler: [
+    { id:'m', name:'Masse (Rad und Fahrerin)', einheit:'kg', min:60, max:80, schritt:10, wert:70,
+      frage:'Ändere die Masse. Beobachte, wie viel Wärme am Ende auf dem Konto liegt.' },
+    { id:'brems', name:'Bremskraft', einheit:'N', min:0, max:120, schritt:40, wert:80,
+      frage:'Nimm die Bremse weg. Sage voraus, welches Konto dann am Ende voller ist.' }
+  ],
+  kette: [
+    { t:'oben am Berg (Höhe)', k:'hoehe' },
+    { t:'Bergabfahrt', k:null },
+    { t:'Fahrt (Bewegung)', k:'bewegung' },
+    { t:'Bremse und Luft', k:null },
+    { t:'Umgebung (Wärme)', k:'waerme' }
+  ],
+  ketteText: 'Die Bremse ist auch ein Energiewandler – nur einer, dessen Ergebnis niemand nutzen kann.',
+  welt: function(p){ return { x0:-4, y0:-2.5, x1:94, y1:14.5 }; },
+  dauer: function(p){ return 12; },
+  start: function(p){
+    var st = { s:0, v:8, ds:0, x:0, y:12, w:0 };
+    bahnZustand(st, RAD_BAHN);
+    return st;
+  },
+  schritt: function(st, dt, p){
+    var vAlt = st.v;
+    var ende = RAD_BAHN.laenge;
+    function reibkraft(vv, s){
+      var f = 25 + 0.5 * vv * vv + p.brems;
+      /* Auf den letzten 20 m bremst die Fahrerin bis zum Stillstand aus. */
+      if (s > ende - 20) f += 500;
+      return f;
+    }
+    verlet(st, dt, p, RAD_BAHN, function(s, vv){
+      if (Math.abs(vv) < 0.01) return 0;
+      return -(vv > 0 ? 1 : -1) * reibkraft(vv, s);
+    });
+    var vm = 0.5 * (vAlt + st.v);
+    st.w += reibkraft(Math.abs(vm), st.s - st.ds / 2) * Math.abs(st.ds);
+    /* Jede erzwungene Aenderung wird gebucht, damit die Summe stimmt. */
+    if (vAlt > 0 && st.v < 0){ st.w += 0.5 * p.m * st.v * st.v; st.v = 0; }
+    if (st.s < 0){ st.w += 0.5 * p.m * st.v * st.v; st.s = 0; st.v = 0; }
+    if (st.s > ende){ st.w += 0.5 * p.m * st.v * st.v; st.s = ende; st.v = 0; }
+    bahnZustand(st, RAD_BAHN);
+  },
+  konto: function(st, p){
+    return {
+      hoehe: p.m * G * st.y,
+      bewegung: 0.5 * p.m * st.v * st.v,
+      waerme: st.w
+    };
+  },
+  vorhersage: {
+    text: 'Die Fahrerin ist auf halber Höhe des Berges – 6 m über dem Fuß.',
+    finde: function(lauf, p){
+      return feinerTreffer(lauf, function(pr){ return pr.st.y <= 6; });
+    }
+  },
+  marken: function(lauf, p){
+    return [
+      { pr:lauf.proben[0], text:'Start oben am Berg' },
+      { pr:feinerTreffer(lauf, function(pr){ return pr.st.y <= 9; }), text:'Erstes Viertel' },
+      { pr:feinerTreffer(lauf, function(pr){ return pr.st.y <= 6; }), text:'Auf halber Höhe' },
+      { pr:feinerTreffer(lauf, function(pr){ return pr.st.y <= 0.001; }),
+        text:'Unten am Berg angekommen' },
+      { pr:lauf.proben[lauf.proben.length - 1], text:'Ausgerollt auf der Ebene' }
+    ];
+  },
+  deutung: [
+    { f:'Deute die letzte Zeile: Beschreibe, wo die Höhenenergie am Ende gelandet ist.',
+      a:['Sie ist verbraucht worden.',
+         'Sie liegt fast vollständig auf dem Wärmekonto – in Bremse, Reifen und Luft.',
+         'Sie ist im Bewegungskonto geblieben.'], r:1,
+      e:'Die Summe ist unverändert. Nur liegt sie jetzt auf einem Konto, von dem man nichts mehr ' +
+         'abheben kann. Das nennt man Energieentwertung.' },
+    { f:'Beurteile die Aussage: „Beim Bremsen geht Energie verloren.“',
+      a:['Stimmt, sie verschwindet.',
+         'Stimmt nicht: Sie wird entwertet, aber die Summe bleibt gleich.',
+         'Stimmt, weil die Bremse warm wird.'], r:1,
+      e:'Verloren geht nichts. Die Energie wechselt auf das Wärmekonto und ist dort für uns ' +
+         'nicht mehr nutzbar – entwertet, nicht verschwunden.' }
+  ],
+  zeichne: function(g, st, p, ctx){
+    himmel(g);
+    erde(g, -2.5);
+    bahnZeichnen(g, RAD_BAHN.punkte, FARBEN.linie2, 3.5);
+    var c = g.c;
+    c.save();
+    c.fillStyle = FARBEN.flaeche2;
+    c.beginPath();
+    c.moveTo(g.px(0), g.py(12));
+    c.lineTo(g.px(60), g.py(0));
+    c.lineTo(g.px(90), g.py(0));
+    c.lineTo(g.px(90), g.py(-2.5));
+    c.lineTo(g.px(0), g.py(-2.5));
+    c.closePath(); c.fill();
+    c.restore();
+    /* Rad */
+    var rx = g.px(st.x), ry = g.py(st.y);
+    kreis(g, rx - g.pl(1.4), ry - g.pl(1.3), g.pl(1.3), null, FARBEN.text2, 2);
+    kreis(g, rx + g.pl(1.4), ry - g.pl(1.3), g.pl(1.3), null, FARBEN.text2, 2);
+    linie(g, rx - g.pl(1.4), ry - g.pl(1.3), rx + g.pl(0.2), ry - g.pl(2.6), FARBEN.text2, 2);
+    linie(g, rx + g.pl(1.4), ry - g.pl(1.3), rx + g.pl(0.2), ry - g.pl(2.6), FARBEN.text2, 2);
+    kreis(g, rx + g.pl(0.1), ry - g.pl(4.4), g.pl(0.75), FARBEN.hoehe);
+    linie(g, rx + g.pl(0.15), ry - g.pl(3.8), rx + g.pl(0.2), ry - g.pl(2.6), FARBEN.hoehe, g.pl(0.7));
+    /* Waermehinweis an der Bremse */
+    if (st.w > 200){
+      var gl = Math.min(1, st.w / 6000);
+      kreis(g, rx - g.pl(1.4), ry - g.pl(1.3), g.pl(1.9 + gl), FARBEN.waerme, null);
+      g.c.save(); g.c.globalAlpha = 0.28;
+      kreis(g, rx - g.pl(1.4), ry - g.pl(1.3), g.pl(2.6 + gl * 2), FARBEN.waerme);
+      g.c.restore();
+      beschriftung(g, rx - g.pl(1.4), ry + g.pl(1.6), 'Bremse wird heiß', FARBEN.waerme, 11, 'center');
+    }
+    if (Math.abs(st.v) > 0.4){
+      beschriftung(g, rx, ry - g.pl(6.4), zahl(st.v * 3.6, 0) + SP + 'km/h', FARBEN.bewegung, 13, 'center');
+    }
+    linie(g, g.px(-2), g.py(12), g.px(3), g.py(12), FARBEN.text3, 1, [3, 3]);
+    beschriftung(g, g.px(-3.5), g.py(12), '12' + SP + 'm', FARBEN.text3, 11);
+    nulllinieZeichnen(g, 0, 'Nulllinie: Fuß des Berges');
+  }
+});
+
+/* ------------------------------------------------------------------ 7 */
+var FLUMMI_BAHN = machBahn([{ x:0, y:0 }, { x:0, y:3.2 }]);
+
+SZENARIEN.push({
+  id: 'flummi',
+  titel: 'Der Flummi springt',
+  kurz: 'Flummi',
+  vertiefung: true,
+  fest: { m: 0.05 },
+  anker: 'Ein Flummi springt hoch – aber nie ganz so hoch wie vorher. Bei jedem Aufprall geht ein ' +
+         'Stück auf ein Konto über, von dem es nicht zurückkommt.',
+  konten: ['hoehe', 'bewegung', 'waerme'],
+  system: 'Zum System gehören: Flummi, Boden, Luft und Erde.',
+  nulllinie: 'Die Höhe wird ab dem Fußboden gemessen.',
+  modellsatz: 'Der Aufprall wird als kurzer Stoß gerechnet: Ein Teil der Bewegungsenergie wird in ' +
+              'diesem Moment auf das Wärmekonto gebucht – Ball und Boden werden ein wenig wärmer.',
+  tempoNormal: 0.35, tempoLupe: 0.12,
+  regler: [
+    { id:'h', name:'Starthöhe', einheit:'m', min:1.5, max:2.5, schritt:0.5, wert:2 },
+    { id:'r', name:'Was der Ball zurückgibt', einheit:'%', min:50, max:80, schritt:10, wert:70,
+      frage:'Stelle 50 % ein. Sage voraus, wie hoch der Ball dann beim ersten Mal springt.' }
+  ],
+  kette: [
+    { t:'Ball oben (Höhe)', k:'hoehe' },
+    { t:'Fall', k:null },
+    { t:'Ball unten (Bewegung)', k:'bewegung' },
+    { t:'Aufprall', k:null },
+    { t:'Ball und Boden (Wärme)', k:'waerme' }
+  ],
+  ketteText: 'Bei jedem Aufprall zweigt ein fester Anteil auf das Wärmekonto ab – und bleibt dort.',
+  welt: function(p){ return { x0:-1.5, y0:-0.2, x1:1.5, y1:p.h + 0.5 }; },
+  dauer: function(p){ return 5; },
+  start: function(p){
+    var st = { s:p.h, v:0, ds:0, x:0, y:p.h, w:0, stoesse:0 };
+    return st;
+  },
+  schritt: function(st, dt, p){
+    verlet(st, dt, p, FLUMMI_BAHN, null);
+    if (st.s <= 0 && st.v < 0){
+      /* Der Rechenschritt endet ein Stueck unter dem Boden. Die Geschwindigkeit
+         wird auf Bodenhoehe zurueckgerechnet, sonst entstuende beim Stoss Energie. */
+      var vQuadrat = st.v * st.v - 2 * G * (-st.s);
+      if (vQuadrat < 0) vQuadrat = 0;
+      var eVor = 0.5 * p.m * vQuadrat;
+      var anteil = p.r / 100;
+      st.s = 0;
+      st.v = Math.sqrt(2 * eVor * anteil / p.m);
+      st.w += eVor * (1 - anteil);
+      st.stoesse++;
+    }
+    bahnZustand(st, FLUMMI_BAHN);
+  },
+  konto: function(st, p){
+    return {
+      hoehe: p.m * G * st.s,
+      bewegung: 0.5 * p.m * st.v * st.v,
+      waerme: st.w
+    };
+  },
+  vorhersage: {
+    text: 'Der Ball hat den Boden einmal berührt und ist wieder ganz oben – am höchsten Punkt nach ' +
+          'dem ersten Aufprall.',
+    finde: function(lauf, p){
+      var i1 = ersteProbe(lauf, function(pr){ return pr.st.stoesse >= 1; });
+      return feinerTreffer(lauf, function(pr){ return pr.st.v <= 0; }, i1 + 2);
+    }
+  },
+  marken: function(lauf, p){
+    var i1 = ersteProbe(lauf, function(pr){ return pr.st.stoesse >= 1; });
+    var o1 = feinerTreffer(lauf, function(pr){ return pr.st.v <= 0; }, i1 + 2);
+    var i2 = ersteProbe(lauf, function(pr){ return pr.st.stoesse >= 2; }, o1.i);
+    var o2 = feinerTreffer(lauf, function(pr){ return pr.st.v <= 0; }, i2 + 2);
+    return [
+      { pr:lauf.proben[0], text:'Start: Ball wird losgelassen' },
+      { pr:lauf.proben[i1 - 1], text:'Kurz vor dem ersten Aufprall' },
+      { pr:lauf.proben[i1 + 1], text:'Kurz nach dem ersten Aufprall' },
+      { pr:o1, text:'Höchster Punkt nach dem ersten Sprung' },
+      { pr:o2, text:'Höchster Punkt nach dem zweiten Sprung' }
+    ];
+  },
+  deutung: [
+    { f:'Vergleiche die beiden Zeilen „kurz vor“ und „kurz nach“ dem Aufprall und deute den Unterschied.',
+      a:['Ein Teil der Energie ist verschwunden.',
+         'Ein Teil ist auf das Wärmekonto gewandert – die Summe ist gleich geblieben.',
+         'Die Summe ist kleiner geworden.'], r:1,
+      e:'Schau in die Summenspalte: Sie steht still. Nur die Verteilung hat sich geändert – ' +
+         'ein Teil liegt jetzt auf dem Wärmekonto.' },
+    { f:'Erkläre, warum der Ball irgendwann liegen bleibt.',
+      a:['Weil seine Energie aufgebraucht ist.',
+         'Weil bei jedem Aufprall etwas auf das Wärmekonto geht und von dort nicht zurückkommt.',
+         'Weil der Boden weich wird.'], r:1,
+      e:'Das Wärmekonto ist eine Einbahnstraße. Nach jedem Stoß bleibt weniger für Höhe und ' +
+         'Bewegung übrig – bis nichts mehr zum Springen da ist.' }
+  ],
+  zeichne: function(g, st, p, ctx){
+    himmel(g); erde(g, 0);
+    var bx = g.px(0), by = g.py(st.s);
+    var r = g.pl(0.11);
+    /* Spur der Umkehrpunkte */
+    kreis(g, bx, by - r, r, FARBEN.spann, FARBEN.text3, 1.5);
+    if (st.w > 0.001){
+      var gl = Math.min(1, st.w / (p.m * G * p.h));
+      g.c.save(); g.c.globalAlpha = 0.20 + gl * 0.3;
+      kreis(g, bx, g.py(0), g.pl(0.35 + gl * 0.6), FARBEN.waerme);
+      g.c.restore();
+      beschriftung(g, bx + g.pl(0.5), g.py(0.12), 'Boden und Ball werden wärmer',
+                   FARBEN.waerme, 11);
+    }
+    linie(g, g.px(-1.25), g.py(p.h), g.px(-0.7), g.py(p.h), FARBEN.text3, 1, [3, 3]);
+    beschriftung(g, g.px(-1.3), g.py(p.h), zahl(p.h, 1) + SP + 'm', FARBEN.text3, 11, 'right');
+    if (st.stoesse > 0){
+      beschriftung(g, g.px(1.35), g.py(p.h * 0.92), 'Aufpralle: ' + st.stoesse, FARBEN.text3, 12, 'right');
+    }
+    nulllinieZeichnen(g, 0, 'Nulllinie: Fußboden');
+  }
+});
+
+/* ------------------------------------------------------------------ 8 */
+SZENARIEN.push({
+  id: 'handy',
+  titel: 'Das Handy lädt',
+  kurz: 'Handy',
+  vertiefung: true,
+  anker: 'Fass beim Laden einmal das Netzteil an – es ist warm. Diese Wärme ist kein Zufall, ' +
+         'sondern steht in jedem Kontoauszug eines Ladevorgangs.',
+  konten: ['elektrisch', 'chemisch', 'waerme'],
+  system: 'Zum System gehören: Steckdose, Netzteil, Akku und die Luft ringsum.',
+  nulllinie: 'Hier wird nichts angehoben – es gibt kein Höhenkonto.',
+  modellsatz: 'Der Ladevorgang ist im Zeitraffer dargestellt: Aus rund einer Stunde werden hier ' +
+              'sechs Sekunden. Die Aufteilung stammt aus der Güte des Ladegeräts.',
+  tempoNormal: 1, tempoLupe: 0.4,
+  regler: [
+    { id:'e0', name:'Energie aus der Steckdose', einheit:'kJ', min:40, max:80, schritt:20, wert:60,
+      anzeigeFaktor: 1 },
+    { id:'eta', name:'Güte des Ladegeräts', einheit:'%', min:60, max:90, schritt:10, wert:80,
+      frage:'Stelle ein schlechteres Ladegerät ein. Beobachte, welches Konto dann schneller wächst.' }
+  ],
+  kette: [
+    { t:'Steckdose (elektrisch)', k:'elektrisch' },
+    { t:'Netzteil und Akku', k:null },
+    { t:'Akku (chemisch)', k:'chemisch' },
+    { t:'Verlustwärme', k:'waerme' }
+  ],
+  ketteText: 'Das Netzteil ist der Energiewandler – und wie jeder Wandler arbeitet es nicht vollständig.',
+  welt: function(p){ return { x0:0, y0:0, x1:10, y1:6 }; },
+  dauer: function(p){ return 6; },
+  start: function(p){ return { t:0, anteil:0 }; },
+  schritt: function(st, dt, p){
+    st.t += dt;
+    st.anteil = Math.min(1, st.t / 6);
+  },
+  konto: function(st, p){
+    var E = p.e0 * 1000, a = st.anteil, eta = p.eta / 100;
+    return {
+      elektrisch: E * (1 - a),
+      chemisch: E * a * eta,
+      waerme: E * a * (1 - eta)
+    };
+  },
+  vorhersage: {
+    text: 'Die Steckdose hat genau die Hälfte ihrer Energie abgegeben.',
+    finde: function(lauf, p){
+      return feinerTreffer(lauf, function(pr){ return pr.st.anteil >= 0.5; });
+    }
+  },
+  marken: function(lauf, p){
+    return [
+      { pr:lauf.proben[0], text:'Ladevorgang beginnt' },
+      { pr:feinerTreffer(lauf, function(pr){ return pr.st.anteil >= 0.25; }), text:'Ein Viertel geladen' },
+      { pr:feinerTreffer(lauf, function(pr){ return pr.st.anteil >= 0.5; }), text:'Halb geladen' },
+      { pr:feinerTreffer(lauf, function(pr){ return pr.st.anteil >= 0.75; }), text:'Drei Viertel geladen' },
+      { pr:lauf.proben[lauf.proben.length - 1], text:'Akku voll' }
+    ];
+  },
+  deutung: [
+    { f:'Deute die letzte Zeile: Bestimme, welcher Anteil der Energie im Akku angekommen ist.',
+      a:['Alles, was aus der Steckdose kam.',
+         'Nur der Teil, der auf dem chemischen Konto steht – der Rest ist Wärme.',
+         'Die Hälfte.'], r:1,
+      e:'Der Anteil auf dem Nutzkonto heißt Wirkungsgrad. Der Rest ist nicht verschwunden, ' +
+         'sondern hat als Wärme das Zimmer erreicht.' },
+    { f:'Beurteile: „Ein Ladegerät mit 100 % wäre technisch nur eine Frage der Zeit.“',
+      a:['Stimmt, man muss es nur gut genug bauen.',
+         'Stimmt nicht: Bei jeder Umwandlung geht ein Teil auf das Wärmekonto.',
+         'Stimmt, moderne Geräte schaffen das schon.'], r:1,
+      e:'Energieentwertung gibt es bei jedem Umwandlungsprozess. Man kann den Anteil klein ' +
+         'machen – null wird er nie.' }
+  ],
+  zeichne: function(g, st, p, ctx){
+    himmel(g);
+    var a = st.anteil, eta = p.eta / 100;
+    /* Steckdose */
+    kasten(g, g.px(0.5), g.py(4.4), g.pl(1.6), g.pl(1.6), FARBEN.flaeche2, FARBEN.linie2, 6);
+    kreis(g, g.px(1.0), g.py(3.9), g.pl(0.13), FARBEN.text3);
+    kreis(g, g.px(1.6), g.py(3.9), g.pl(0.13), FARBEN.text3);
+    beschriftung(g, g.px(1.3), g.py(4.7), 'Steckdose', FARBEN.text2, 12, 'center');
+    /* Kabel */
+    linie(g, g.px(2.1), g.py(3.6), g.px(4.0), g.py(3.6), FARBEN.elektrisch, 3);
+    /* Netzteil */
+    kasten(g, g.px(4.0), g.py(4.2), g.pl(1.8), g.pl(1.2), FARBEN.messing3, FARBEN.messing, 6);
+    beschriftung(g, g.px(4.9), g.py(4.55), 'Netzteil', FARBEN.text2, 12, 'center');
+    /* Waermewellen */
+    if (a > 0.02){
+      var st2 = Math.min(1, a * (1 - eta) * 3.4);
+      g.c.save(); g.c.globalAlpha = 0.25 + st2 * 0.45;
+      var wi;
+      for (wi = 0; wi < 3; wi++){
+        linie(g, g.px(4.3 + wi * 0.5), g.py(4.35), g.px(4.3 + wi * 0.5), g.py(5.1 + st2 * 0.4),
+              FARBEN.waerme, 3);
+      }
+      g.c.restore();
+      beschriftung(g, g.px(4.9), g.py(5.6), 'Wärme an die Luft', FARBEN.waerme, 11, 'center');
+    }
+    linie(g, g.px(5.8), g.py(3.6), g.px(7.2), g.py(3.6), FARBEN.elektrisch, 3);
+    /* Handy */
+    kasten(g, g.px(7.2), g.py(4.9), g.pl(1.7), g.pl(3.0), FARBEN.flaeche2, FARBEN.linie2, 8);
+    var ih = g.pl(2.6) * a;
+    kasten(g, g.px(7.35), g.py(2.1) - ih, g.pl(1.4), ih, FARBEN.chemisch, null, 4);
+    beschriftung(g, g.px(8.05), g.py(5.25), 'Akku', FARBEN.text2, 12, 'center');
+    beschriftung(g, g.px(8.05), g.py(3.4), prozent(a * 100), FARBEN.text, 14, 'center');
+  }
+});
+</script>
+<script>
+'use strict';
+/* =====================================================================
+   Teil 4: Der Buchungssaal
+   ===================================================================== */
+
+var S = {
+  sz: null, p: {}, lauf: null, t: 0, laeuft: false, lupe: true,
+  phase: 1, darstellung: 'saeulen',
+  vorhersage: {}, vorhersageAb: false, prVor: null, marken: [],
+  skala: 1, gehalten: false, grenzeZeigen: false, letzte: 0
+};
+
+function baueParameter(sz){
+  var p = {}, i;
+  if (sz.fest) for (i in sz.fest) p[i] = sz.fest[i];
+  for (i = 0; i < sz.regler.length; i++) p[sz.regler[i].id] = sz.regler[i].wert;
+  return p;
+}
+
+function neuBerechnen(){
+  var sz = S.sz;
+  sz.dauerWert = sz.dauer(S.p);
+  S.lauf = baueLauf({
+    start: sz.start, schritt: sz.schritt, konto: sz.konto,
+    vorbereiten: sz.vorbereiten, dauer: sz.dauerWert
+  }, S.p);
+  S.lauf.sz = sz;
+  S.marken = sz.marken(S.lauf, S.p);
+  S.prVor = sz.vorhersage.finde(S.lauf, S.p);
+  /* gemeinsame Skala: groesster Kontostand, den irgendein Konto erreicht */
+  var m = 1, i, k;
+  for (i = 0; i < S.lauf.proben.length; i++){
+    for (k in S.lauf.proben[i].k) if (S.lauf.proben[i].k[k] > m) m = S.lauf.proben[i].k[k];
+  }
+  S.skala = m;
+}
+
+function waehleSzenario(i){
+  S.sz = SZENARIEN[i];
+  Z.szenario = i;
+  S.p = baueParameter(S.sz);
+  S.t = 0; S.laeuft = false; S.phase = 1; S.vorhersage = {}; S.vorhersageAb = false;
+  neuBerechnen();
+  /* Vorhersage-Startwerte: alle Konten auf null */
+  var j;
+  for (j = 0; j < S.sz.konten.length; j++) S.vorhersage[S.sz.konten[j]] = 0;
+  saalAufbauen();
+}
+
+/* ---------------- Aufbau ---------------- */
+function baueSzenarioWahl(){
+  var wahl = $('szenario-wahl');
+  if (!wahl) return;
+  leere(wahl);
+  SZENARIEN.forEach(function(s, i){
+    if (s.vertiefung && !Z.entsperrt) return;
+    var b = neu('button', 'knopf', s.kurz);
+    b.type = 'button'; b.setAttribute('role', 'tab');
+    b.setAttribute('aria-selected', i === Z.szenario ? 'true' : 'false');
+    if (s.vertiefung) b.title = 'Vertiefung: mit Reibung';
+    tippe(b, function(){ waehleSzenario(i); });
+    wahl.appendChild(b);
+  });
+}
+/* Nach jeder Aenderung der Freischaltung: Auswahl neu aufbauen und, falls noetig,
+   aus einem gesperrten Szenario herausgehen. */
+function saalNachFreischaltung(){
+  if (!S.sz) return;
+  if (S.sz.vertiefung && !Z.entsperrt) waehleSzenario(0);
+  else baueSzenarioWahl();
+}
+function saalAufbauen(){
+  var sz = S.sz;
+  baueSzenarioWahl();
+  $('szenario-anker').innerHTML = '<b>' + sz.titel + '.</b> ' + sz.anker;
+  $('systemschild').textContent = 'Systemgrenze';
+  $('modellhinweis').innerHTML = '<b>Modell</b><span>' + sz.system + ' ' + sz.modellsatz + '</span>';
+
+  /* Regler */
+  var rf = $('regler-feld');
+  leere(rf);
+  sz.regler.forEach(function(r){
+    var rk = neu('div', 'regler');
+    var kopf = neu('div', 'regler-kopf');
+    kopf.innerHTML = '<span>' + r.name + '</span><b id="rw-' + r.id + '">' +
+      zahl(S.p[r.id], nachkomma(r.schritt)) + SP + r.einheit + '</b>';
+    rk.appendChild(kopf);
+    var ein = document.createElement('input');
+    ein.type = 'range'; ein.min = r.min; ein.max = r.max; ein.step = r.schritt;
+    ein.value = S.p[r.id];
+    ein.setAttribute('aria-label', r.name);
+    ein.addEventListener('input', function(){
+      S.p[r.id] = parseFloat(ein.value);
+      $('rw-' + r.id).textContent = zahl(S.p[r.id], nachkomma(r.schritt)) + SP + r.einheit;
+      S.t = 0; S.laeuft = false; S.vorhersageAb = false;
+      neuBerechnen();
+      saalAktualisieren();
+    });
+    rk.appendChild(ein);
+    if (r.frage) rk.appendChild(neu('div', 'regler-frage', r.frage));
+    rf.appendChild(rk);
+  });
+
+  baueSaeulen();
+  baueLegende();
+  setzePhase(1);
+  saalAktualisieren();
+}
+function nachkomma(schritt){
+  if (schritt >= 1) return 0;
+  if (schritt >= 0.1) return 1;
+  return 2;
+}
+
+/* ---------------- Saeulen ---------------- */
+function baueSaeulen(){
+  var feld = $('saeulen');
+  leere(feld);
+  var aussen = S.sz.aussen || [];
+  S.sz.konten.forEach(function(k){
+    var d = KONTEN[k];
+    var sp = neu('div', 'saeule');
+    sp.style.setProperty('--f', d.farbe);
+    if (d.matt) sp.classList.add('matt');
+    if (aussen.indexOf(k) >= 0) sp.classList.add('aussen');
+    sp.dataset.k = k;
+    var rohr = neu('div', 'rohr');
+    var fuell = neu('div', 'fuell');
+    var vl = neu('div', 'vorhersagelinie');
+    rohr.appendChild(fuell);
+    rohr.appendChild(vl);
+    var griff = neu('div', 'griff');
+    griff.appendChild(neu('i'));
+    griff.setAttribute('role', 'slider');
+    griff.setAttribute('aria-label', 'Vorhersage für ' + d.name);
+    griff.tabIndex = 0;
+    rohr.appendChild(griff);
+    sp.appendChild(rohr);
+    var zahlD = neu('div', 'zahl', '0' + SP + 'J');
+    var marke = neu('div', 'marke');
+    marke.innerHTML = sinnbild(k) + '<span>' + d.kurz + '</span>';
+    marke.style.color = d.farbe;
+    sp.appendChild(zahlD);
+    sp.appendChild(marke);
+    feld.appendChild(sp);
+    zieheGriff(sp, griff, k);
+  });
+}
+
+function zieheGriff(saeule, griff, k){
+  var rohr = saeule.querySelector('.rohr');
+  function ausY(clientY){
+    var b = rohr.getBoundingClientRect();
+    var anteil = (b.bottom - clientY) / b.height;
+    if (anteil < 0) anteil = 0;
+    if (anteil > 1) anteil = 1;
+    S.vorhersage[k] = anteil * S.skala;
+    zeigeVorhersage();
+  }
+  griff.addEventListener('pointerdown', function(ev){
+    if (S.phase !== 1) return;
+    ev.preventDefault();
+    griff.setPointerCapture(ev.pointerId);
+    S.gehalten = true;
+    ausY(ev.clientY);
+  });
+  griff.addEventListener('pointermove', function(ev){
+    if (!S.gehalten || S.phase !== 1) return;
+    ev.preventDefault();
+    ausY(ev.clientY);
+  });
+  griff.addEventListener('pointerup', function(ev){
+    S.gehalten = false;
+    try { griff.releasePointerCapture(ev.pointerId); } catch (e) {}
+  });
+  griff.addEventListener('keydown', function(ev){
+    if (S.phase !== 1) return;
+    var s = S.skala / 20;
+    if (ev.key === 'ArrowUp' || ev.key === 'ArrowRight'){
+      S.vorhersage[k] = Math.min(S.skala, S.vorhersage[k] + s); ev.preventDefault(); zeigeVorhersage();
+    } else if (ev.key === 'ArrowDown' || ev.key === 'ArrowLeft'){
+      S.vorhersage[k] = Math.max(0, S.vorhersage[k] - s); ev.preventDefault(); zeigeVorhersage();
+    }
+  });
+}
+
+function baueLegende(){
+  var l = $('legende');
+  leere(l);
+  var aussen = S.sz.aussen || [];
+  S.sz.konten.forEach(function(k){
+    var s = neu('span');
+    s.style.setProperty('--f', KONTEN[k].farbe);
+    s.innerHTML = '<i></i>' + KONTEN[k].name + (aussen.indexOf(k) >= 0 ? ' (außerhalb)' : '');
+    l.appendChild(s);
+  });
+}
+
+/* Saeulen auf Kontostaende setzen. */
+function setzeSaeulen(kontostand, zeigeVorher){
+  var feld = $('saeulen');
+  var i;
+  for (i = 0; i < feld.children.length; i++){
+    var sp = feld.children[i];
+    var k = sp.dataset.k;
+    var wert = kontostand[k] || 0;
+    sp.querySelector('.fuell').style.height = (100 * wert / S.skala) + '%';
+    sp.querySelector('.zahl').textContent = joule(wert);
+    var vl = sp.querySelector('.vorhersagelinie');
+    if (zeigeVorher && S.vorhersageAb){
+      sp.classList.add('zeigt-vorhersage');
+      vl.style.bottom = (100 * (S.vorhersage[k] || 0) / S.skala) + '%';
+    } else {
+      sp.classList.remove('zeigt-vorhersage');
+    }
+    sp.classList.toggle('ziehbar', S.phase === 1);
+  }
+}
+
+function zeigeVorhersage(){
+  var feld = $('saeulen'), i;
+  for (i = 0; i < feld.children.length; i++){
+    var sp = feld.children[i];
+    var k = sp.dataset.k;
+    var w = S.vorhersage[k] || 0;
+    sp.querySelector('.fuell').style.height = (100 * w / S.skala) + '%';
+    sp.querySelector('.zahl').textContent = joule(w);
+    sp.querySelector('.griff').style.bottom = (100 * w / S.skala) + '%';
+    sp.classList.toggle('ziehbar', S.phase === 1);
+    sp.classList.remove('zeigt-vorhersage');
+  }
+  var summe = 0, j;
+  for (j = 0; j < S.sz.konten.length; j++) summe += S.vorhersage[S.sz.konten[j]] || 0;
+  $('summe-wert').textContent = joule(summe);
+  $('summe-hinweis').textContent = 'deine Vorhersage';
+  zeichneWaage($('waage-vorhersage'), S.lauf.start, summe, true);
+}
+
+/* ---------------- Waage ---------------- */
+function zeichneWaage(behaelter, links, rechts, bewerten){
+  if (!behaelter) return;
+  leere(behaelter);
+  var abw = rechts - links;
+  var rel = links > 0 ? abw / links : 0;
+  var neigung = Math.max(-0.28, Math.min(0.28, rel * 1.6));
+  var svg = '<svg class="waage-bild" viewBox="0 0 300 96" aria-hidden="true">' +
+    '<line x1="150" y1="30" x2="150" y2="86" stroke="' + FARBEN.linie2 + '" stroke-width="3"/>' +
+    '<polygon points="140,86 160,86 150,66" fill="' + FARBEN.linie2 + '"/>' +
+    '<g transform="rotate(' + (neigung * 57.3) + ' 150 30)">' +
+    '<line x1="46" y1="30" x2="254" y2="30" stroke="' + FARBEN.messing + '" stroke-width="4" stroke-linecap="round"/>' +
+    '<line x1="60" y1="30" x2="60" y2="48" stroke="' + FARBEN.linie2 + '" stroke-width="2"/>' +
+    '<line x1="240" y1="30" x2="240" y2="48" stroke="' + FARBEN.linie2 + '" stroke-width="2"/>' +
+    '<path d="M36 48 h48 l-8 14 h-32 z" fill="' + FARBEN.flaeche2 + '" stroke="' + FARBEN.linie2 + '" stroke-width="1.5"/>' +
+    '<path d="M216 48 h48 l-8 14 h-32 z" fill="' + FARBEN.flaeche2 + '" stroke="' +
+      (Math.abs(rel) > 0.005 ? FARBEN.messing : FARBEN.linie2) + '" stroke-width="1.5"/>' +
+    '</g>' +
+    '<text x="60" y="88" font-size="10" fill="' + FARBEN.text3 + '" text-anchor="middle">am Anfang</text>' +
+    '<text x="240" y="88" font-size="10" fill="' + FARBEN.text3 + '" text-anchor="middle">' +
+      (bewerten ? 'deine Vorhersage' : 'jetzt') + '</text>' +
+    '</svg>';
+  behaelter.innerHTML = svg;
+  var t = neu('div', 'waage-text');
+  if (!bewerten){
+    t.className = 'waage-text gut';
+    t.textContent = 'Links ' + joule(links) + ', rechts ' + joule(rechts) +
+      ' – die Waage bleibt waagerecht. Die Summe hat sich nicht bewegt.';
+  } else if (Math.abs(abw) < Math.max(0.5, links * 0.02)){
+    t.className = 'waage-text gut';
+    t.textContent = 'Deine Summe stimmt. Jetzt kommt es nur noch auf die Verteilung an.';
+  } else if (abw < 0){
+    t.className = 'waage-text warn';
+    t.textContent = 'In deiner Vorhersage fehlen ' + joule(-abw) + '. Auf welches Konto sind sie gegangen?';
+  } else {
+    t.className = 'waage-text warn';
+    t.textContent = 'Deine Vorhersage enthält ' + joule(abw) +
+      ' mehr, als am Anfang da waren. Woher sollen sie kommen?';
+  }
+  behaelter.appendChild(t);
+}
+
+/* ---------------- Kette ---------------- */
+function baueKette(kontostand){
+  var k = $('kette');
+  leere(k);
+  S.sz.kette.forEach(function(gl, i){
+    if (i > 0){
+      var pf = neu('span', 'pfeil', '→');
+      k.appendChild(pf);
+    }
+    var g = neu('div', 'glied');
+    var aktiv = false;
+    if (gl.k && kontostand){
+      var groesstes = null, max = -1, kk;
+      for (kk in kontostand) if (kontostand[kk] > max){ max = kontostand[kk]; groesstes = kk; }
+      aktiv = (gl.k === groesstes);
+    }
+    if (aktiv) g.classList.add('aktiv');
+    g.innerHTML = (gl.k ? '<span style="color:' + KONTEN[gl.k].farbe + '">' + sinnbild(gl.k, 16) + '</span>' : '') +
+      '<span>' + gl.t + '</span>';
+    k.appendChild(g);
+  });
+  $('kette-text').textContent = S.sz.ketteText;
+}
+
+/* ---------------- Kontoauszug ---------------- */
+function baueAuszug(aktivIndex){
+  var t = $('auszug');
+  leere(t);
+  var kopf = neu('tr');
+  kopf.innerHTML = '<th>Zeitpunkt</th>' +
+    S.sz.konten.map(function(k){ return '<th>' + KONTEN[k].kurz + '</th>'; }).join('') +
+    '<th class="summe">Summe</th>';
+  t.appendChild(kopf);
+  S.marken.forEach(function(m){
+    var pr = m.pr;
+    var tr = neu('tr');
+    if (Math.abs(pr.t - S.t) < 1.6 * S.lauf.dtProbe) tr.className = 'aktiv';
+    tr.innerHTML = '<td>' + m.text + '</td>' +
+      S.sz.konten.map(function(k){ return '<td>' + joule(pr.k[k]) + '</td>'; }).join('') +
+      '<td class="summe">' + joule(pr.summe) + '</td>';
+    t.appendChild(tr);
+  });
+  $('auszug-text').textContent =
+    'Lies die letzte Spalte von oben nach unten: Die Summe steht still, obwohl sich alles ' +
+    'andere ändert. Genau das ist der Energieerhaltungssatz.';
+}
+
+/* ---------------- Phasen ---------------- */
+function setzePhase(n){
+  S.phase = n;
+  [1, 2, 3].forEach(function(i){
+    var b = $('ph-' + i);
+    b.setAttribute('aria-selected', i === n ? 'true' : 'false');
+    b.disabled = (i === 3 && !S.vorhersageAb);
+  });
+  var ph = $('phase-inhalt');
+  leere(ph);
+
+  if (n === 1){
+    S.laeuft = false;
+    S.t = S.prVor.t;
+    ph.innerHTML = '<h2>1 · Voraussagen</h2>' +
+      '<p>' + S.sz.vorhersage.text + '</p>' +
+      '<p class="hinweis">Zieh die Griffe an den Kontosäulen dorthin, wo du die Kontostände ' +
+      'vermutest. Mit den Tasten geht es auch: Säule antippen, dann Pfeiltasten.</p>' +
+      '<div class="waage" id="waage-vorhersage"></div>';
+    var reihe = neu('div', 'steuerung');
+    var ab = neu('button', 'knopf stark', 'Vorhersage abgeben');
+    ab.type = 'button';
+    tippe(ab, function(){
+      S.vorhersageAb = true;
+      setzePhase(2);
+    });
+    var w = neu('button', 'knopf leise', 'Alle auf null');
+    w.type = 'button';
+    tippe(w, function(){
+      S.sz.konten.forEach(function(k){ S.vorhersage[k] = 0; });
+      zeigeVorhersage();
+    });
+    reihe.appendChild(ab); reihe.appendChild(w);
+    ph.appendChild(reihe);
+    zeigeVorhersage();
+    zeichneBuehne();
+    return;
+  }
+
+  if (n === 2){
+    S.t = 0; S.laeuft = false;
+    ph.innerHTML = '<h2>2 · Beobachten</h2>' +
+      '<p class="hinweis">Spiel den Vorgang ab. Am vorhergesagten Zeitpunkt hält er von selbst an. ' +
+      'Die gestrichelte Linie an jeder Säule ist deine Vorhersage.</p>' +
+      '<div id="vergleich"></div>';
+    saalAktualisieren();
+    return;
+  }
+
+  /* Phase 3 */
+  S.laeuft = false;
+  ph.innerHTML = '<h2>3 · Deuten</h2>' +
+    '<p class="hinweis">Der Kontoauszug rechts zeigt fünf Zeitpunkte. Beantworte damit die ' +
+    'beiden Fragen.</p><div id="deutung-feld"></div>';
+  waehleDarstellung('auszug');
+  baueDeutung();
+}
+
+function baueDeutung(){
+  var feld = $('deutung-feld');
+  if (!feld) return;
+  leere(feld);
+  S.sz.deutung.forEach(function(d, di){
+    var box = neu('div');
+    box.style.marginTop = '14px';
+    box.appendChild(neu('div', 'frage', d.f));
+    var wahl = neu('div', 'wahl');
+    var beantwortet = false;
+    d.a.forEach(function(text, ai){
+      var b = neu('button', '', text);
+      b.type = 'button';
+      tippe(b, function(){
+        if (beantwortet) return;
+        beantwortet = true;
+        var kinder = wahl.children, i;
+        for (i = 0; i < kinder.length; i++){
+          kinder[i].disabled = true;
+          if (i === d.r) kinder[i].classList.add('richtig');
+        }
+        if (ai !== d.r) b.classList.add('falsch');
+        var r = neu('div', 'rueckmeldung ' + (ai === d.r ? 'gut' : 'acht'));
+        r.innerHTML = '<b>' + (ai === d.r ? 'Richtig.' : 'Noch nicht.') + '</b>' + d.e;
+        box.appendChild(r);
+        merkeKonto('deuten', ai === d.r);
+      });
+      wahl.appendChild(b);
+    });
+    box.appendChild(wahl);
+    feld.appendChild(box);
+  });
+}
+
+/* ---------------- Darstellung ---------------- */
+function waehleDarstellung(d){
+  S.darstellung = d;
+  ['saeulen', 'waage', 'kette', 'auszug'].forEach(function(x){
+    $('d-' + x).style.display = (x === d) ? 'block' : 'none';
+  });
+  var kn = $('darstell-wahl').children, i;
+  for (i = 0; i < kn.length; i++){
+    kn[i].setAttribute('aria-selected', kn[i].dataset.d === d ? 'true' : 'false');
+  }
+  saalAktualisieren();
+}
+
+/* ---------------- Aktualisieren ---------------- */
+function saalAktualisieren(){
+  if (!S.sz) return;
+  var pr = probeBei(S.lauf, S.t);
+  if (S.prVor && Math.abs(S.t - S.prVor.t) < 1e-9) pr = S.prVor;
+  if (S.phase === 1){
+    zeigeVorhersage();
+  } else {
+    setzeSaeulen(pr.k, true);
+    $('summe-wert').textContent = joule(pr.summe);
+    $('summe-hinweis').textContent = 'bleibt gleich';
+  }
+  if (S.darstellung === 'waage'){
+    var b = $('d-waage');
+    leere(b);
+    var w = neu('div', 'waage');
+    w.id = 'waage-darstellung';
+    b.appendChild(w);
+    zeichneWaage(w, S.lauf.start, pr.summe, false);
+  }
+  if (S.darstellung === 'kette') baueKette(pr.k);
+  if (S.darstellung === 'auszug') baueAuszug(Math.round(S.t / S.lauf.dtProbe));
+
+  $('zeitregler').value = Math.round(1000 * S.t / S.sz.dauerWert);
+  var faktor = S.lupe ? S.sz.tempoLupe : S.sz.tempoNormal;
+  $('zeitwert').textContent = zahl(S.t, 2) + SP + 's';
+  $('k-tempo').textContent = S.lupe
+    ? ('Zeitlupe ' + zahl(1 / faktor, 0) + '-fach')
+    : (faktor < 1 ? 'Zeitlupe ' + zahl(1 / faktor, 0) + '-fach' : 'Echtzeit');
+  $('k-play').textContent = S.laeuft ? 'Anhalten' : 'Abspielen';
+  zeichneBuehne();
+}
+
+function zeichneBuehne(){
+  var cv = $('buehne');
+  if (!cv || !S.sz) return;
+  var welt = S.sz.welt(S.p);
+  /* Das Bildformat folgt dem Weltfenster - sonst steht die Achterbahn in einem
+     schmalen Streifen mitten in einer leeren Flaeche. */
+  var vh = (welt.y1 - welt.y0) / (welt.x1 - welt.x0) * 1.15;
+  if (vh < 0.34) vh = 0.34;
+  if (vh > 0.8) vh = 0.8;
+  var bild = richteCanvas(cv, vh);
+  var g = machSicht(bild, welt);
+  var pr = probeBei(S.lauf, S.t);
+  S.sz.zeichne(g, pr.st, S.p, S.lauf.ctx);
+}
+
+/* ---------------- Abspielen ---------------- */
+function schleife(){
+  window.requestAnimationFrame(schleife);
+  if (!S.laeuft || Z.schirm !== 'saal') { S.letzte = Date.now(); return; }
+  var jetzt = Date.now();
+  var dtEcht = (jetzt - S.letzte) / 1000;
+  S.letzte = jetzt;
+  if (dtEcht > 0.25) dtEcht = 0.25;
+  var faktor = S.lupe ? S.sz.tempoLupe : S.sz.tempoNormal;
+  var neu2 = S.t + dtEcht * faktor;
+  var tVor = S.prVor.t;
+  if (S.phase === 2 && S.t < tVor && neu2 >= tVor){
+    neu2 = tVor;
+    S.laeuft = false;
+    zeigeVergleich();
+  }
+  if (neu2 >= S.sz.dauerWert){ neu2 = S.sz.dauerWert; S.laeuft = false; }
+  S.t = neu2;
+  saalAktualisieren();
+}
+
+function zeigeVergleich(){
+  var feld = $('vergleich');
+  if (!feld) return;
+  var pr = S.prVor;
+  var zeilen = S.sz.konten.map(function(k){
+    var echt = pr.k[k], vor = S.vorhersage[k] || 0;
+    var d = Math.abs(echt - vor);
+    var gut = d < Math.max(0.5, S.lauf.start * 0.06);
+    return '<tr><td>' + KONTEN[k].name + '</td><td>' + joule(vor) + '</td><td>' + joule(echt) +
+      '</td><td style="color:' + (gut ? FARBEN.gut : FARBEN.waerme) + '">' +
+      (gut ? 'passt' : 'weicht ab') + '</td></tr>';
+  }).join('');
+  feld.innerHTML = '<div class="rueckmeldung"><b>Haltepunkt: ' + S.sz.vorhersage.text + '</b>' +
+    '<table class="tabelle-einfach"><tr><th>Konto</th><th>deine Vorhersage</th><th>gerechnet</th>' +
+    '<th></th></tr>' + zeilen + '</table>' +
+    '<p class="hinweis" style="margin:6px 0 0">Die Summe war und ist ' + joule(S.lauf.start) +
+    '. Spiel weiter bis zum Ende und geh dann zu Schritt 3.</p></div>';
+  var w = neu('button', 'knopf stark', 'Weiter zu Schritt 3 · Deuten');
+  w.type = 'button';
+  tippe(w, function(){ setzePhase(3); });
+  feld.appendChild(w);
+  merkeKonto('voraussagen', S.sz.konten.every(function(k){
+    return Math.abs(pr.k[k] - (S.vorhersage[k] || 0)) < Math.max(0.5, S.lauf.start * 0.06);
+  }));
+}
+
+/* ---------------- Bedienknoepfe ---------------- */
+function saalVerdrahten(){
+  tippe($('k-play'), function(){
+    if (S.phase === 1){ S.vorhersageAb = true; setzePhase(2); }
+    S.laeuft = !S.laeuft;
+    S.letzte = Date.now();
+    if (S.t >= S.sz.dauerWert - 1e-6) S.t = 0;
+    saalAktualisieren();
+  });
+  tippe($('k-anfang'), function(){ S.t = 0; S.laeuft = false; saalAktualisieren(); });
+  tippe($('k-tempo'), function(){ S.lupe = !S.lupe; saalAktualisieren(); });
+  tippe($('k-grenze'), function(){
+    S.grenzeZeigen = !S.grenzeZeigen;
+    $('systemrahmen').classList.toggle('hervor', S.grenzeZeigen);
+    $('k-grenze').textContent = S.grenzeZeigen ? 'Systemgrenze normal' : 'Systemgrenze zeigen';
+    $('systemschild').textContent = S.grenzeZeigen ? S.sz.system.split('.')[0] + '.' : 'Systemgrenze';
+  });
+  $('zeitregler').addEventListener('input', function(){
+    S.laeuft = false;
+    S.t = (parseFloat($('zeitregler').value) / 1000) * S.sz.dauerWert;
+    saalAktualisieren();
+  });
+  [1, 2, 3].forEach(function(i){
+    tippe($('ph-' + i), function(){
+      if (i === 3 && !S.vorhersageAb) return;
+      setzePhase(i);
+    });
+  });
+  var dw = $('darstell-wahl').children, i;
+  for (i = 0; i < dw.length; i++){
+    (function(b){ tippe(b, function(){ waehleDarstellung(b.dataset.d); }); })(dw[i]);
+  }
+  window.addEventListener('resize', function(){
+    if (Z.schirm === 'saal') zeichneBuehne();
+    if (Z.schirm === 'einstieg') zeichneEinstieg();
+  });
+  window.requestAnimationFrame(schleife);
+}
+</script>
+<script>
+'use strict';
+/* =====================================================================
+   Teil 5: Die Werkstatt - vier Schritte zu den vier Regeln
+   ===================================================================== */
+
+var WERKSTATT = [
+  { titel:'Konten anlegen',      unter:'Sortiere acht Bilder auf die richtigen Konten.',
+    regel:'Regel 1: Jede Energieform hat ein eigenes Konto.' },
+  { titel:'Eine Buchung von Hand', unter:'Schiebe selbst einen Betrag von einem Konto auf ein anderes.',
+    regel:'Regel 2: Jede Buchung hat zwei gleich große Seiten.' },
+  { titel:'Die Waage',           unter:'Prüfe, ob die Summe sich bewegt – und was passiert, wenn man schummelt.',
+    regel:'Regel 3: Die Summe aller Kontostände bleibt gleich.' },
+  { titel:'Der leere Kontostand', unter:'Versuche, die Schaukel höher schwingen zu lassen, als sie gestartet ist.',
+    regel:'Regel 4: Kein Konto kann unter null gehen.' }
+];
+
+var SORTIER = [
+  { t:'Akku im Handy',            k:'chemisch' },
+  { t:'Gespannter Bogen',         k:'spann' },
+  { t:'Rollender Fußball',        k:'bewegung' },
+  { t:'Ziegel auf dem Dach',      k:'hoehe' },
+  { t:'Brennende Kerze (Flamme)', k:'licht' },
+  { t:'Heiße Herdplatte',         k:'waerme' },
+  { t:'Strom in der Leitung',     k:'elektrisch' },
+  { t:'Aufgezogene Sprungfeder',  k:'spann' }
+];
+
+function baueWerkstatt(){
+  var feld = $('werkstatt-schritte');
+  leere(feld);
+  WERKSTATT.forEach(function(w, i){
+    var s = neu('div', 'schritt');
+    s.id = 'ws-' + i;
+    if (Z.werkstatt[i]) s.classList.add('fertig');
+    if (i === Z.werkstattOffen) s.classList.add('offen');
+    var kopf = neu('div', 'schritt-kopf');
+    kopf.innerHTML = '<span class="nr">' + (Z.werkstatt[i] ? '✓' : (i + 1)) + '</span>' +
+      '<span class="txt"><b>' + w.titel + '</b><span>' + w.unter + '</span></span>';
+    kopf.tabIndex = 0;
+    tippe(kopf, function(){
+      Z.werkstattOffen = (Z.werkstattOffen === i) ? -1 : i;
+      baueWerkstatt();
+    });
+    s.appendChild(kopf);
+    var koerper = neu('div', 'schritt-koerper');
+    koerper.id = 'wsk-' + i;
+    s.appendChild(koerper);
+    feld.appendChild(s);
+    if (i === Z.werkstattOffen){
+      if (i === 0) wsSchritt1(koerper);
+      if (i === 1) wsSchritt2(koerper);
+      if (i === 2) wsSchritt3(koerper);
+      if (i === 3) wsSchritt4(koerper);
+      if (Z.werkstatt[i]) koerper.appendChild(regelKarte(w.regel));
+    }
+  });
+  var alle = Z.werkstatt.every(function(x){ return x; });
+  $('werkstatt-abschluss').style.display = alle ? 'block' : 'none';
+}
+function regelKarte(text){
+  var k = neu('div', 'regelkarte');
+  var teile = text.split(': ');
+  k.innerHTML = '<b>' + teile[0] + '</b>' + teile[1];
+  return k;
+}
+function werkstattFertig(i, koerper, regel){
+  if (!Z.werkstatt[i]){
+    Z.werkstatt[i] = true;
+    speichere();
+    koerper.appendChild(regelKarte(regel));
+    var w = neu('div', 'steuerung');
+    var b = neu('button', 'knopf stark', i < 3 ? 'Weiter zu Schritt ' + (i + 2) : 'Fertig – in den Buchungssaal');
+    b.type = 'button';
+    tippe(b, function(){
+      if (i < 3){ Z.werkstattOffen = i + 1; baueWerkstatt(); window.scrollTo(0, 120); }
+      else zeigeSchirm('saal');
+    });
+    w.appendChild(b);
+    koerper.appendChild(w);
+    var n = $('ws-' + i);
+    if (n){ n.classList.add('fertig'); n.querySelector('.nr').textContent = '✓'; }
+    var alle = Z.werkstatt.every(function(x){ return x; });
+    $('werkstatt-abschluss').style.display = alle ? 'block' : 'none';
+  }
+}
+
+/* ---------------- Schritt 1: sortieren ---------------- */
+function wsSchritt1(koerper){
+  var gewaehlt = null, offen = SORTIER.length;
+  var info = neu('p', 'hinweis', 'Tippe ein Bild an und danach das passende Konto.');
+  koerper.appendChild(info);
+  var feld = neu('div', 'sortierfeld');
+  var karten = [];
+  SORTIER.forEach(function(it, i){
+    var k = neu('div', 'bildkarte');
+    k.tabIndex = 0;
+    k.innerHTML = '<span style="color:' + KONTEN[it.k].farbe + '">' + sinnbild(it.k, 26) + '</span>' + it.t;
+    tippe(k, function(){
+      if (k.classList.contains('weg')) return;
+      karten.forEach(function(x){ x.classList.remove('gewaehlt'); });
+      k.classList.add('gewaehlt');
+      gewaehlt = { it: it, el: k };
+    });
+    karten.push(k);
+    feld.appendChild(k);
+  });
+  koerper.appendChild(feld);
+  var ziele = neu('div', 'kontoziele');
+  var arten = ['hoehe', 'bewegung', 'spann', 'chemisch', 'elektrisch', 'licht', 'waerme'];
+  arten.forEach(function(a){
+    var z = neu('div', 'kontoziel');
+    z.tabIndex = 0;
+    z.style.setProperty('--f', KONTEN[a].farbe);
+    z.innerHTML = '<span style="color:' + KONTEN[a].farbe + '">' + sinnbild(a, 18) + '</span><b>' +
+      KONTEN[a].name + '</b>';
+    tippe(z, function(){
+      if (!gewaehlt){ info.textContent = 'Wähle zuerst ein Bild aus.'; return; }
+      if (gewaehlt.it.k === a){
+        gewaehlt.el.classList.add('richtig', 'weg');
+        gewaehlt.el.classList.remove('gewaehlt');
+        offen--;
+        info.textContent = 'Richtig. Noch ' + offen + ' Bilder.';
+        gewaehlt = null;
+        if (offen === 0){
+          info.textContent = 'Alle acht sitzen. Jede Energieform hat ihr eigenes Konto.';
+          werkstattFertig(0, koerper, WERKSTATT[0].regel);
+        }
+      } else {
+        gewaehlt.el.classList.add('falsch');
+        info.textContent = 'Das passt noch nicht. Frage dich: Was könnte dieser Gegenstand ' +
+          'gerade bewirken – heben, bewegen, wärmen, leuchten?';
+        var e = gewaehlt.el;
+        window.setTimeout(function(){ e.classList.remove('falsch'); }, 900);
+      }
+    });
+    ziele.appendChild(z);
+  });
+  koerper.appendChild(ziele);
+}
+
+/* ---------------- Schritt 2: eine Buchung von Hand ---------------- */
+function wsSchritt2(koerper){
+  var stand = { hoehe: 30, bewegung: 0 };
+  koerper.appendChild(neu('p', 'hinweis',
+    'Das Buch liegt im Regal: 30 J auf dem Höhenkonto. Buche einen Betrag auf das ' +
+    'Bewegungskonto um – so, wie es beim Fallen passiert.'));
+  var anzeige = neu('div');
+  anzeige.style.margin = '10px 0';
+  koerper.appendChild(anzeige);
+
+  function zeichne(){
+    anzeige.innerHTML =
+      '<div class="saeulen" style="height:150px; max-width:260px; margin:0">' +
+      ['hoehe', 'bewegung'].map(function(k){
+        return '<div class="saeule" style="--f:' + KONTEN[k].farbe + '">' +
+          '<div class="rohr"><div class="fuell" style="height:' + (stand[k] / 30 * 100) + '%"></div></div>' +
+          '<div class="zahl">' + joule(stand[k]) + '</div>' +
+          '<div class="marke" style="color:' + KONTEN[k].farbe + '">' + KONTEN[k].kurz + '</div></div>';
+      }).join('') + '</div>';
+  }
+  zeichne();
+
+  var reihe = neu('div', 'zahleingabe');
+  reihe.innerHTML = '<span>Betrag:</span>';
+  var ein = document.createElement('input');
+  ein.type = 'range'; ein.min = 0; ein.max = 30; ein.step = 5; ein.value = 10;
+  ein.style.width = '160px'; ein.style.height = '44px';
+  ein.setAttribute('aria-label', 'Betrag in Joule');
+  var wertA = neu('span', 'einheit', '10' + SP + 'J');
+  ein.addEventListener('input', function(){ wertA.textContent = ein.value + SP + 'J'; });
+  reihe.appendChild(ein); reihe.appendChild(wertA);
+  koerper.appendChild(reihe);
+
+  var meldung = neu('div', 'rueckmeldung');
+  meldung.style.display = 'none';
+  var kn = neu('div', 'steuerung');
+  var b1 = neu('button', 'knopf stark', 'Abbuchen und genauso viel einzahlen');
+  b1.type = 'button';
+  tippe(b1, function(){
+    var b = parseFloat(ein.value);
+    if (b > stand.hoehe){
+      meldung.style.display = 'block';
+      meldung.className = 'rueckmeldung acht';
+      meldung.innerHTML = '<b>Das geht nicht.</b>Auf dem Höhenkonto liegen nur noch ' +
+        joule(stand.hoehe) + '. Kein Konto kann unter null gehen.';
+      return;
+    }
+    stand.hoehe -= b; stand.bewegung += b;
+    zeichne();
+    meldung.style.display = 'block';
+    meldung.className = 'rueckmeldung gut';
+    meldung.innerHTML = '<b>Gebucht.</b>' + joule(b) + ' abgebucht, ' + joule(b) +
+      ' eingezahlt. Summe vorher 30 J, Summe nachher ' + joule(stand.hoehe + stand.bewegung) + '.';
+    if (stand.hoehe === 0){
+      meldung.innerHTML += ' Das Höhenkonto ist leer – genau das ist der Moment, in dem das Buch ' +
+        'auf dem Boden ankommt.';
+      werkstattFertig(1, koerper, WERKSTATT[1].regel);
+    }
+  });
+  var b2 = neu('button', 'knopf', 'Mehr einzahlen als abbuchen');
+  b2.type = 'button';
+  tippe(b2, function(){
+    meldung.style.display = 'block';
+    meldung.className = 'rueckmeldung acht';
+    meldung.innerHTML = '<b>Blockiert.</b>Eine Buchung hat immer zwei gleich große Seiten. ' +
+      'Wenn rechts mehr ankäme als links weggeht, wäre Energie aus dem Nichts entstanden – ' +
+      'so etwas gibt es in der Natur nicht.';
+  });
+  kn.appendChild(b1); kn.appendChild(b2);
+  koerper.appendChild(kn);
+  koerper.appendChild(meldung);
+}
+
+/* ---------------- Schritt 3: die Waage ---------------- */
+function wsSchritt3(koerper){
+  var geschummelt = false, zurueck = false;
+  koerper.appendChild(neu('p', 'hinweis',
+    'Links liegt die Summe am Anfang, rechts die Summe jetzt. Spiele den Fall des Buches ' +
+    'mehrmals durch – und versuche dann, Energie zu erfinden.'));
+  var w = neu('div', 'waage');
+  koerper.appendChild(w);
+  var band = neu('div', 'rueckmeldung');
+  band.style.display = 'none';
+  var lauf = 0, erfinden = 0;
+
+  function mal(){
+    zeichneWaage(w, 30, 30 + erfinden, false);
+    if (erfinden > 0){
+      var t = w.querySelector('.waage-text');
+      t.className = 'waage-text warn';
+      t.textContent = 'Rechts liegen ' + joule(30 + erfinden) + ', links ' + joule(30) +
+        '. Die Waage kippt: So etwas gibt es in der Natur nicht.';
+    }
+  }
+  mal();
+
+  var kn = neu('div', 'steuerung');
+  var b1 = neu('button', 'knopf stark', 'Vorgang abspielen');
+  b1.type = 'button';
+  tippe(b1, function(){
+    lauf++;
+    erfinden = 0; mal();
+    band.style.display = 'block';
+    band.className = 'rueckmeldung gut';
+    band.innerHTML = '<b>Durchgang ' + lauf + '.</b>Die Höhenenergie ist auf das Bewegungskonto ' +
+      'gewandert. Die Waage hat sich dabei kein Stück bewegt.';
+    if (lauf >= 2 && geschummelt && zurueck) werkstattFertig(2, koerper, WERKSTATT[2].regel);
+  });
+  var b2 = neu('button', 'knopf', 'Energie erfinden');
+  b2.type = 'button';
+  tippe(b2, function(){
+    if (erfinden === 0){
+      erfinden = 12; geschummelt = true;
+      b2.textContent = 'Schummeln zurücknehmen';
+      band.style.display = 'block';
+      band.className = 'rueckmeldung acht';
+      band.innerHTML = '<b>Die Waage kippt.</b>12 J sind aus dem Nichts aufgetaucht. In keinem ' +
+        'einzigen Versuch der Physik ist das je beobachtet worden – deshalb ist die Summe eine Regel.';
+    } else {
+      erfinden = 0; zurueck = true;
+      b2.textContent = 'Energie erfinden';
+      band.className = 'rueckmeldung gut';
+      band.innerHTML = '<b>Wieder im Gleichgewicht.</b>Genau so verhält sich die Natur.';
+      if (lauf >= 2) werkstattFertig(2, koerper, WERKSTATT[2].regel);
+    }
+    mal();
+  });
+  kn.appendChild(b1); kn.appendChild(b2);
+  koerper.appendChild(kn);
+  koerper.appendChild(band);
+}
+
+/* ---------------- Schritt 4: der leere Kontostand ---------------- */
+function wsSchritt4(koerper){
+  var hoehen = [];
+  koerper.appendChild(neu('p', 'hinweis',
+    'Wähle eine Starthöhe und lass los. Die gestrichelte Linie zeigt, wie hoch die Schaukel ' +
+    'auf der anderen Seite kommt. Probiere zwei verschiedene Starthöhen.'));
+  var cv = document.createElement('canvas');
+  cv.style.width = '100%';
+  cv.style.touchAction = 'manipulation';
+  cv.style.borderRadius = '9px';
+  koerper.appendChild(cv);
+
+  var h = 0.8, t = 0, laeuft = false, letzte = Date.now(), maxY = 0;
+  var p = { m: 40 };
+  var st = null;
+
+  var reihe = neu('div', 'zahleingabe');
+  reihe.innerHTML = '<span>Starthöhe:</span>';
+  var ein = document.createElement('input');
+  ein.type = 'range'; ein.min = 0.4; ein.max = 1.2; ein.step = 0.2; ein.value = 0.8;
+  ein.style.width = '150px'; ein.style.height = '44px';
+  ein.setAttribute('aria-label', 'Starthöhe in Meter');
+  var wa = neu('span', 'einheit', '0,8' + SP + 'm');
+  ein.addEventListener('input', function(){
+    h = parseFloat(ein.value);
+    wa.textContent = zahl(h, 1) + SP + 'm';
+    neuStart();
+  });
+  reihe.appendChild(ein); reihe.appendChild(wa);
+  koerper.appendChild(reihe);
+
+  var band = neu('div', 'rueckmeldung');
+  band.style.display = 'none';
+  var kn = neu('div', 'steuerung');
+  var b = neu('button', 'knopf stark', 'Loslassen');
+  b.type = 'button';
+  tippe(b, function(){ laeuft = true; letzte = Date.now(); });
+  kn.appendChild(b);
+  koerper.appendChild(kn);
+  koerper.appendChild(band);
+
+  function neuStart(){
+    var th0 = -Math.acos(1 - h / SCHAUKEL_L);
+    st = { s: SCHAUKEL_L * (th0 + 1.3), v: 0, ds: 0, x: 0, y: h };
+    bahnZustand(st, SCHAUKEL_BAHN);
+    t = 0; maxY = 0; laeuft = false;
+    mal();
+  }
+  function mal(){
+    var bild = richteCanvas(cv, 0.5);
+    var g = machSicht(bild, { x0:-2.9, y0:-0.3, x1:2.9, y1:2.2 });
+    himmel(g); erde(g, -0.3);
+    var ax = g.px(0), ay = g.py(SCHAUKEL_L);
+    linie(g, g.px(-1.6), g.py(-0.3), ax, ay, FARBEN.linie2, 3);
+    linie(g, g.px(1.6), g.py(-0.3), ax, ay, FARBEN.linie2, 3);
+    linie(g, g.px(0), g.py(h), g.px(2.6), g.py(h), FARBEN.hoehe, 1.4, [5, 5]);
+    beschriftung(g, g.px(2.6), g.py(h) - 10, 'Starthöhe ' + zahl(h, 1) + SP + 'm', FARBEN.hoehe, 12, 'right');
+    if (maxY > 0.01){
+      linie(g, g.px(-2.6), g.py(maxY), g.px(0), g.py(maxY), FARBEN.messing, 1.6, [4, 4]);
+      beschriftung(g, g.px(-2.6), g.py(maxY) - 10, 'höchster Punkt ' + zahl(maxY, 2) + SP + 'm',
+                   FARBEN.messing, 12);
+    }
+    linie(g, ax, ay, g.px(st.x), g.py(st.y), FARBEN.text3, 2);
+    kreis(g, g.px(st.x), g.py(st.y) - g.pl(0.1), g.pl(0.2), FARBEN.hoehe);
+  }
+  function tick(){
+    if (Z.schirm !== 'werkstatt' || Z.werkstattOffen !== 3) return;
+    window.requestAnimationFrame(tick);
+    if (!laeuft) return;
+    var jetzt = Date.now();
+    var d = Math.min(0.05, (jetzt - letzte) / 1000);
+    letzte = jetzt;
+    var n = Math.round(d / DT), i;
+    for (i = 0; i < n; i++){
+      verlet(st, DT, p, SCHAUKEL_BAHN, null);
+      bahnZustand(st, SCHAUKEL_BAHN);
+      if (st.x > 0 && st.y > maxY) maxY = st.y;
+    }
+    t += d;
+    mal();
+    if (t > 1.7){
+      laeuft = false;
+      if (hoehen.indexOf(h) < 0) hoehen.push(h);
+      band.style.display = 'block';
+      band.className = 'rueckmeldung ' + (hoehen.length >= 2 ? 'gut' : '');
+      band.innerHTML = '<b>Start ' + zahl(h, 1) + SP + 'm, höchster Punkt ' + zahl(maxY, 2) +
+        SP + 'm.</b>Nicht einen Zentimeter höher. Am Umkehrpunkt ist das Bewegungskonto leer – ' +
+        'und aus einem leeren Konto lässt sich nichts mehr abbuchen.' +
+        (hoehen.length < 2 ? ' Probiere noch eine andere Starthöhe.' : '');
+      if (hoehen.length >= 2) werkstattFertig(3, koerper, WERKSTATT[3].regel);
+    }
+  }
+  neuStart();
+  window.requestAnimationFrame(tick);
+}
+</script>
+<script>
+'use strict';
+/* =====================================================================
+   Teil 6: Übungen
+   ===================================================================== */
+
+function sterne(n){
+  var s = '';
+  var i;
+  for (i = 1; i <= 3; i++) s += (i <= n) ? '★' : '☆';
+  return s;
+}
+var STERNTEXT = { 1:'Grundlegend', 2:'Erweitert', 3:'Vertiefend' };
+
+var AUFGABEN = [
+  {
+    id:'a01', stern:1, kat:'erklaeren', typ:'wahl',
+    frage:'Ein Buch fällt aus dem Regal. <b>Gib an</b>, von welchem Konto abgebucht und auf welches eingezahlt wird.',
+    a:['Von Bewegung auf Höhe.', 'Von Höhe auf Bewegung.', 'Von Höhe auf Wärme.', 'Es wird gar nicht gebucht.'],
+    r:1,
+    diag:['Prüfe die Richtung: Das Buch wird schneller, nicht langsamer. Das Bewegungskonto wächst also.',
+          '', 'Warm wird es erst beim Aufprall. Während des Falls geht alles auf das Bewegungskonto.',
+          'Etwas ändert sich ja: Das Buch wird schneller und kommt tiefer. Also wird gebucht.'],
+    hilfen:['Was hat das Buch am Anfang, was am Ende? Fang mit dem an, was verschwindet.',
+            'Oben ist das Buch hoch und langsam, unten tief und schnell. Welches Konto wird also leerer?',
+            'Das Höhenkonto wird leer. Wohin muss der Betrag dann gehen?'],
+    e:'Beim Fallen wird das Höhenkonto leerer und das Bewegungskonto genau um denselben Betrag voller.'
+  },
+  {
+    id:'a02', stern:1, kat:'deuten', typ:'zuordnen',
+    frage:'<b>Ordne</b> jedem Alltagsvorgang das passende Kontopaar zu.',
+    optionen:['chemisch → Bewegung', 'elektrisch → Wärme', 'Bewegung → elektrisch',
+              'elektrisch → Licht und Wärme', 'Spannung → Bewegung', 'Höhe → Bewegung'],
+    zeilen:[
+      { t:'Der Wasserkocher heizt', r:1 },
+      { t:'Der Fahrraddynamo läuft', r:2 },
+      { t:'Die Lampe leuchtet', r:3 },
+      { t:'Das Katapult schnellt hoch', r:4 },
+      { t:'Der Wasserfall stürzt herab', r:5 }
+    ],
+    hilfen:['Frage bei jedem Vorgang zuerst: Was wird hier gerade weniger?',
+            'Beim Dynamo drehst du – Bewegung ist also das Konto, das kleiner wird.',
+            'Beim Wasserkocher kommt die Energie aus der Steckdose und endet im heißen Wasser.'],
+    e:'In jeder Zeile steht links das Konto, das kleiner wird, und rechts das, was dafür wächst.'
+  },
+  {
+    id:'a03', stern:1, kat:'erklaeren', typ:'wahl',
+    frage:'Ein Mitschüler sagt: „Beim Fahren wird die Energie im Benzin verbraucht.“ <b>Beurteile</b> die Aussage.',
+    a:['Stimmt, deshalb muss man tanken.',
+       'Stimmt nicht: Die Energie wechselt auf andere Konten, sie verschwindet nicht.',
+       'Stimmt, Energie kann verschwinden.'],
+    r:1,
+    diag:['Tanken muss man wirklich – aber nicht, weil Energie verschwindet, sondern weil sie auf Konten wandert, von denen man nichts mehr abheben kann.',
+          '', 'Kein einziger Versuch hat je gezeigt, dass Energie verschwindet. Die Summe bleibt gleich.'],
+    hilfen:['Erinnere dich an die Waage aus der Werkstatt.',
+            'Prüfe: Wird die Summe kleiner, oder ändert sich nur die Verteilung?',
+            'Die Energie aus dem Benzin landet in Bewegung – und zum größten Teil als Wärme in der Umgebung.'],
+    e:'„Verbrauchen“ ist ein Alltagswort. Physikalisch wird Energie umgebucht und dabei entwertet, ' +
+      'aber die Summe bleibt gleich.'
+  },
+  {
+    id:'a04', stern:1, kat:'voraussagen', typ:'zahl',
+    frage:'Ein Sack Zement mit 3 kg liegt 2 m hoch auf dem Gerüst. <b>Berechne</b> den Kontostand der ' +
+          'Höhenenergie. (Faustregel: 1 kg um 10 cm anheben braucht 1 J.)',
+    loesung:60, einheit:'J',
+    diagStandard:'Das passt noch nicht. Prüfe, ob du wirklich Masse mal 10 mal Höhe gerechnet hast.',
+    diag:[{ w:6, t:'Du hast wohl nur einmal mit 10 gerechnet oder eine Null vergessen. Rechne Masse mal 10 mal Höhe.' },
+          { w:5, t:'Du hast Masse und Höhe addiert. Sie werden multipliziert.' },
+          { w:600, t:'Eine Null zu viel: 3 mal 10 mal 2, nicht 3 mal 10 mal 20.' }],
+    hilfen:['1 kg um 10 cm zu heben kostet 1 J. Wie viele Joule kostet 1 kg um 1 m?',
+            '1 kg um 1 m sind 10 J. Wie viel sind dann 3 kg um 1 m?',
+            'Rechne 3 · 10 · 2 und schreibe die Einheit dazu.'],
+    e:'Höhenenergie: 3 kg · 10 · 2 m = 60 J.'
+  },
+  {
+    id:'a05', stern:2, kat:'deuten', typ:'auszug',
+    frage:'In diesem Kontoauszug ist ein Fehler. <b>Erkläre den Fehler in</b> der Tabelle: Tippe zuerst ' +
+          'die falsche Zeile an.',
+    kopf:['Zeitpunkt', 'Höhe', 'Bewegung', 'Summe'],
+    zeilen:[['Start oben', '400 J', '0 J', '400 J'],
+            ['Ein Viertel gefallen', '300 J', '100 J', '400 J'],
+            ['Auf halber Höhe', '200 J', '260 J', '460 J'],
+            ['Kurz vor dem Boden', '50 J', '350 J', '400 J']],
+    fehler:2,
+    gruende:['Die Höhe ist zu klein angegeben.',
+             'Die Summe ist plötzlich größer – es wurde mehr eingezahlt als abgebucht.',
+             'Die Bewegungsenergie darf nie größer als die Höhenenergie sein.'],
+    r:1,
+    hilfen:['Lies nur die letzte Spalte von oben nach unten.',
+            'In drei Zeilen steht dieselbe Zahl, in einer nicht. Welche fällt heraus?',
+            'In Zeile 3 stehen 60 J zu viel. Woher sollten die kommen?'],
+    e:'Die Summe muss in jeder Zeile gleich sein. In Zeile 3 wurden 60 J mehr eingezahlt als abgebucht – ' +
+      'das gibt es nicht. Richtig wären 200 J Bewegungsenergie.'
+  },
+  {
+    id:'a06', stern:2, kat:'deuten', typ:'ordnen',
+    frage:'<b>Ordne</b> die Kästchen zu einer Energieübertragungskette für die Fahrradlampe am Dynamo.',
+    teile:['chemische Energie in den Muskeln', 'Bewegungsenergie des Rades',
+           'elektrische Energie im Kabel', 'Lichtenergie der Lampe'],
+    hilfen:['Frage dich: Womit fängt alles an? Wer liefert die Energie überhaupt?',
+            'Der Dynamo braucht etwas, das sich dreht. Was steht davor?',
+            'Die Reihenfolge ist: Muskeln, Rad, Kabel, Lampe.'],
+    e:'Die Kette läuft von der Quelle über die Wandler bis zum Ziel: Muskeln → Rad → Kabel → Lampe.'
+  },
+  {
+    id:'a07', stern:2, kat:'voraussagen', typ:'zahl',
+    frage:'Auf allen Konten zusammen liegen 200 J. Das Höhenkonto zeigt 80 J. <b>Bestimme</b> den ' +
+          'Kontostand des Bewegungskontos.',
+    loesung:120, einheit:'J',
+    diagStandard:'Das passt noch nicht. Die Summe ist vorgegeben – zieh vom Ganzen den bekannten Teil ab.',
+    diag:[{ w:280, t:'Du hast addiert. Die 80 J sind ein Teil der 200 J, nicht etwas Zusätzliches.' },
+          { w:200, t:'Dann wären es zusammen 280 J. Die Summe darf sich aber nicht ändern.' }],
+    hilfen:['Die Summe ist vorgegeben und ändert sich nicht.',
+            'Wenn ein Teil der Summe bekannt ist, wie kommst du an den Rest?',
+            'Rechne 200 J − 80 J.'],
+    e:'Die Summe bleibt 200 J. Also: 200 J − 80 J = 120 J auf dem Bewegungskonto.'
+  },
+  {
+    id:'a08', stern:2, kat:'erklaeren', typ:'wahl',
+    frage:'Beim Trampolinspringen steht das Kind im tiefsten Punkt einen Augenblick still. ' +
+          '<b>Erkläre</b>, wo die Energie in diesem Moment ist.',
+    a:['Sie ist für einen Moment weg.',
+       'Sie liegt vollständig auf dem Spannenergie-Konto des Tuchs.',
+       'Sie ist auf das Wärmekonto gegangen.',
+       'Sie ist noch auf dem Bewegungskonto.'],
+    r:1,
+    diag:['Weg sein kann Energie nie. Suche das Konto, das gerade voll ist.',
+          '', 'Warm wird das Tuch kaum. Schau, was am Tuch selbst gerade anders ist als vorher.',
+          'Das Kind steht still – das Bewegungskonto ist also leer.'],
+    hilfen:['Was ist am Tuch im tiefsten Punkt anders als vorher?',
+            'Das Tuch ist gespannt. Welches Konto gehört zu einer Spannung?',
+            'Stillstehen heißt nicht energielos: Die ganze Summe liegt im gespannten Tuch.'],
+    e:'Im tiefsten Punkt sind Höhen- und Bewegungskonto leer, das Spannkonto ist voll. Deshalb ' +
+      'schleudert das Tuch das Kind gleich wieder nach oben.'
+  },
+  {
+    id:'a09', stern:2, kat:'erklaeren', typ:'wahl',
+    frage:'Ein Freund schubst die Schaukel an, und sie kommt danach höher. <b>Begründe</b>, warum die ' +
+          'Regel von der gleichbleibenden Summe trotzdem gilt.',
+    a:['Die Regel gilt hier nicht, weil Energie dazukommt.',
+       'Der Freund zahlt aus seinem chemischen Konto ein – zählt man es mit, bleibt die Summe gleich.',
+       'Die Schaukel erzeugt beim Schwingen neue Energie.'],
+    r:1,
+    diag:['Die Regel gilt immer – man muss nur alle beteiligten Konten anschauen, auch die außerhalb.',
+          '', 'Nichts entsteht neu. Suche das Konto, das dabei kleiner wird.'],
+    hilfen:['Zeichne im Kopf einen Rahmen um alles, was beteiligt ist. Wer steht außerhalb?',
+            'Der Freund gehört zuerst nicht zum System. Wenn er anschiebt, kommt etwas über die Grenze.',
+            'Die Energie stammt aus dem Essen des Freundes – aus seinem chemischen Konto.'],
+    e:'Die Summe bleibt gleich, sobald man die Systemgrenze weit genug zieht. Der Anschub ist eine ' +
+      'Buchung über die Grenze, kein Wunder.'
+  },
+  {
+    id:'a10', stern:2, kat:'voraussagen', typ:'zahl',
+    frage:'Ein Achterbahnwagen mit 400 kg steht 15 m über dem Tal. <b>Berechne</b> den Kontostand ' +
+          'der Höhenenergie in Joule.',
+    loesung:60000, einheit:'J',
+    diagStandard:'Das passt noch nicht. Prüfe, ob du wirklich Masse mal 10 mal Höhe gerechnet hast.',
+    diag:[{ w:6000, t:'Eine Null fehlt: 400 · 10 · 15, nicht 400 · 15.' },
+          { w:600000, t:'Eine Null zu viel. Rechne noch einmal 400 · 10 · 15.' },
+          { w:415, t:'Du hast addiert statt multipliziert.' }],
+    hilfen:['Es gilt: Masse mal 10 mal Höhe.',
+            'Rechne zuerst 400 · 10, dann das Ergebnis mal 15.',
+            '400 · 10 = 4000; und 4000 · 15 = ?'],
+    e:'400 kg · 10 · 15 m = 60 000 J, also 60 kJ.'
+  },
+  {
+    id:'a11', stern:1, kat:'erklaeren', typ:'wahl',
+    frage:'<b>Beurteile</b> die Aussage: „Nur Dinge, die sich bewegen, haben Energie.“',
+    a:['Stimmt.',
+       'Stimmt nicht: Auch ein Ziegel auf dem Dach oder ein voller Akku hat Energie.',
+       'Stimmt, solange sie schwer sind.'],
+    r:1,
+    diag:['Denk an den gespannten Bogen: Er bewegt sich nicht und ist trotzdem randvoll.',
+          '', 'Mit dem Gewicht hat es nichts zu tun – ein winziger Akku hat auch Energie.'],
+    hilfen:['Erinnere dich an die acht Bilder aus Schritt 1 der Werkstatt.',
+            'Wie viele der acht Bilder zeigten etwas, das sich bewegt?',
+            'Nur eines davon bewegte sich. Alle anderen hatten trotzdem ein Konto.'],
+    e:'Energie steckt in ganz verschiedenen Konten: Höhe, Spannung, Chemie, Wärme, Licht, Strom – ' +
+      'Bewegung ist nur eines davon.'
+  },
+  {
+    id:'a12', stern:2, kat:'voraussagen', typ:'wahl',
+    frage:'Zwei Steine liegen gleich hoch, einer wiegt doppelt so viel. <b>Vergleiche</b> die ' +
+          'Kontostände der Höhenenergie.',
+    a:['Beide gleich, weil die Höhe gleich ist.',
+       'Der schwerere hat den doppelten Kontostand.',
+       'Der schwerere hat den vierfachen Kontostand.'],
+    r:1,
+    diag:['Die Höhe allein reicht nicht: Auch die Masse steht in der Rechnung.',
+          '', 'Vierfach wird es bei der Geschwindigkeit, nicht bei der Masse.'],
+    hilfen:['Wie lautet die Faustregel für die Höhenenergie?',
+            'Masse mal 10 mal Höhe – was passiert, wenn nur die Masse verdoppelt wird?',
+            'Verdoppelte Masse bei gleicher Höhe verdoppelt den Kontostand.'],
+    e:'Die Höhenenergie hängt von Masse und Höhe ab. Doppelte Masse bedeutet doppelten Kontostand.'
+  },
+  {
+    id:'a13', stern:3, kat:'voraussagen', typ:'wahl',
+    frage:'Im Buchungssaal zeigt sich: Wenn ein Wagen doppelt so schnell ist, ist sein ' +
+          'Bewegungskonto <b>viermal</b> so voll. <b>Deute</b>, was das für die Bremsen bedeutet.',
+    a:['Bei doppeltem Tempo braucht man doppelt so viel Bremsweg.',
+       'Bei doppeltem Tempo muss die Bremse viermal so viel auf das Wärmekonto buchen.',
+       'Das Tempo spielt für die Bremse keine Rolle.'],
+    r:1,
+    diag:['Der Bremsweg wächst stärker als das Tempo – genau weil das Bewegungskonto viermal so voll ist.',
+          '', 'Die Bremse muss genau das leeren, was auf dem Bewegungskonto liegt.'],
+    hilfen:['Was muss die Bremse eigentlich tun? Welches Konto muss leer werden?',
+            'Das Bewegungskonto ist viermal so voll. Wie viel muss die Bremse dann umbuchen?',
+            'Viermal so viel Energie muss auf das Wärmekonto – deshalb wird der Bremsweg viel länger.'],
+    e:'Die Bremse leert das Bewegungskonto auf das Wärmekonto. Viermal so voll heißt viermal so viel ' +
+      'umzubuchen – deshalb ist der Bremsweg bei doppeltem Tempo etwa viermal so lang.'
+  },
+  {
+    id:'a14', stern:3, kat:'erklaeren', typ:'wahl',
+    frage:'Mira sagt: „Ein Perpetuum mobile ist nur noch nicht erfunden.“ Jonas sagt: „Es kann keins ' +
+          'geben.“ <b>Beurteile</b>, wer recht hat, und wähle die Begründung.',
+    a:['Mira – man muss nur die Reibung klein genug machen.',
+       'Jonas – bei jeder Umwandlung geht ein Teil auf das Wärmekonto, und von dort kommt nichts zurück.',
+       'Mira – im Weltraum ohne Luft würde es gehen.'],
+    r:1,
+    diag:['Kleiner machen kann man die Reibung, null wird sie nie. Und schon ein kleiner Anteil ' +
+          'leert die Maschine irgendwann.',
+          '', 'Auch ohne Luft gibt es Reibung in Lagern und im Material. Und Wärme kommt nicht zurück.'],
+    hilfen:['Was passiert bei jedem einzelnen Umwandlungsschritt zusätzlich?',
+            'Ein Teil geht auf das Wärmekonto. Kann man von dort wieder abheben?',
+            'Das Wärmekonto ist eine Einbahnstraße – deshalb läuft keine Maschine ewig.'],
+    e:'Jonas hat recht. Die Summe bleibt zwar gleich, aber immer mehr davon liegt entwertet auf dem ' +
+      'Wärmekonto. Irgendwann ist nichts Nutzbares mehr übrig.'
+  },
+  {
+    id:'a15', stern:3, kat:'deuten', typ:'ordnen',
+    frage:'<b>Ordne</b> die Sätze zu einer vollständigen Begründung dafür, dass ein Wagen mit 12 m ' +
+          'Starthöhe keinen Hügel von 15 m schafft.',
+    teile:['Am Start liegen 12 m Höhe auf dem Konto, sonst nichts.',
+           'Die Summe aller Konten kann sich nicht ändern.',
+           'Für 15 m Höhe bräuchte das Höhenkonto mehr, als die Summe hergibt.',
+           'Also bleibt der Wagen vorher stehen und rollt zurück.'],
+    hilfen:['Fang mit dem an, was am Anfang bekannt ist.',
+            'Der zweite Satz ist die Regel, auf die du dich stützt.',
+            'Zum Schluss steht das, was daraus folgt.'],
+    e:'Eine Begründung geht immer: Ausgangslage → Regel → Widerspruch → Schluss.'
+  },
+  {
+    id:'a16', stern:2, kat:'deuten', typ:'wahl',
+    frage:'Im Kontoauszug einer Achterbahn steht in der Zeile „oben auf dem zweiten Hügel“ auf beiden ' +
+          'Konten etwas. <b>Deute</b> diese Zeile.',
+    a:['Der Wagen steht dort still.',
+       'Der Wagen ist dort hoch und gleichzeitig noch schnell – der Hügel ist niedriger als der Start.',
+       'Der Auszug ist falsch, es kann immer nur ein Konto gefüllt sein.'],
+    r:1,
+    diag:['Stünde er still, wäre das Bewegungskonto leer. Es steht aber etwas darauf.',
+          '', 'Beide Konten dürfen gleichzeitig etwas enthalten – meistens ist das sogar so.'],
+    hilfen:['Vergleiche die Höhe des zweiten Hügels mit der Starthöhe.',
+            'Der Start war höher. Also ist nicht alles zurück auf das Höhenkonto gegangen.',
+            'Der Rest liegt noch auf dem Bewegungskonto – deshalb fährt der Wagen weiter.'],
+    e:'Nur ein Teil wird zurückgebucht, weil der Hügel niedriger ist. Der Rest bleibt Bewegungsenergie.'
+  }
+];
+
+/* ---------------- Fortschritt ---------------- */
+function merkeKonto(kat, wert){
+  var w = (wert === true) ? 1 : (wert === false ? 0 : wert);
+  if (!Z.konto[kat]) Z.konto[kat] = [];
+  Z.konto[kat].push(w);
+  if (Z.konto[kat].length > 12) Z.konto[kat].shift();
+  speichere();
+  zeichneFortschritt();
+}
+function katWert(kat){
+  var l = Z.konto[kat] || [];
+  if (!l.length) return 0;
+  var s = 0, i;
+  for (i = 0; i < l.length; i++) s += l[i];
+  return Math.round(100 * s / l.length);
+}
+function zeichneFortschritt(){
+  var feld = $('fortschritt-feld');
+  if (!feld) return;
+  leere(feld);
+  var kats = [['voraussagen', 'Voraussagen'], ['erklaeren', 'Erklären'], ['deuten', 'Deuten']];
+  var summe = 0;
+  kats.forEach(function(k){ summe += katWert(k[0]); });
+  var ges = Math.round(summe / 3);
+  [['ges', 'Insgesamt', ges]].concat(kats.map(function(k){
+    return [k[0], k[1], katWert(k[0])];
+  })).forEach(function(z){
+    var b = neu('div', 'balken');
+    var reif = z[2] >= 80;
+    b.innerHTML = '<span>' + z[1] + '</span>' +
+      '<span class="spur"><span class="fuell' + (reif ? ' reif' : '') + '" style="width:' + z[2] + '%"></span></span>' +
+      '<span class="zahl">' + prozent(z[2]) + (reif ? ' ✓' : '') + '</span>';
+    feld.appendChild(b);
+  });
+}
+
+/* ---------------- Anzeige einer Aufgabe ---------------- */
+function zeigeUebung(){
+  zeichneFortschritt();
+  var feld = $('uebung-feld');
+  leere(feld);
+  var a = AUFGABEN[Z.uebung];
+  if (!a) return;
+  baueAufgabe(feld, a, AUFGABEN.length, function(){
+    Z.uebung = (Z.uebung + 1) % AUFGABEN.length;
+    speichere();
+    zeigeUebung();
+    window.scrollTo(0, 0);
+  }, Z.uebung);
+}
+
+function baueAufgabe(feld, a, gesamt, weiter, nr){
+  var kopf = neu('div', 'aufgabe-kopf');
+  kopf.innerHTML = '<span class="sterne" aria-label="Niveau ' + a.stern + ' von 3">' + sterne(a.stern) + '</span>' +
+    '<span class="sterne-text">' + STERNTEXT[a.stern] + '</span>' +
+    '<span class="merkzeile">Aufgabe ' + (nr + 1) + ' von ' + gesamt + '</span>';
+  feld.appendChild(kopf);
+  var f = neu('div', 'frage');
+  f.innerHTML = a.frage;
+  feld.appendChild(f);
+
+  var versuche = 0, fertig = false;
+  var hilfeStufe = 0;
+  var rueck = neu('div', 'rueckmeldung');
+  rueck.style.display = 'none';
+
+  function abschluss(richtig){
+    if (fertig) return;
+    if (richtig){
+      fertig = true;
+      var wert = (versuche <= 1 && hilfeStufe === 0) ? 1 : 0.5;
+      merkeKonto(a.kat, wert);
+      if (!Z.geloest[a.id]) { Z.geloest[a.id] = true; speichere(); }
+      rueck.style.display = 'block';
+      rueck.className = 'rueckmeldung gut';
+      rueck.innerHTML = '<b>Richtig.</b>' + a.e;
+      var w = neu('button', 'knopf stark', 'Nächste Aufgabe');
+      w.type = 'button';
+      w.style.marginTop = '10px';
+      tippe(w, weiter);
+      rueck.appendChild(w);
+    } else if (versuche >= 2){
+      fertig = true;
+      merkeKonto(a.kat, 0);
+      rueck.style.display = 'block';
+      rueck.className = 'rueckmeldung acht';
+      rueck.innerHTML = '<b>Schauen wir es uns zusammen an.</b>' + a.e;
+      var w2 = neu('button', 'knopf stark', 'Nächste Aufgabe');
+      w2.type = 'button';
+      w2.style.marginTop = '10px';
+      tippe(w2, weiter);
+      rueck.appendChild(w2);
+    }
+  }
+  function melde(text, gut){
+    rueck.style.display = 'block';
+    rueck.className = 'rueckmeldung ' + (gut ? 'gut' : 'acht');
+    rueck.innerHTML = '<b>' + (gut ? 'Richtig.' : 'Noch nicht.') + '</b>' + text;
+  }
+
+  /* ---- Aufgabentypen ---- */
+  if (a.typ === 'wahl'){
+    var wahl = neu('div', 'wahl');
+    a.a.forEach(function(text, i){
+      var b = neu('button', '', text);
+      b.type = 'button';
+      tippe(b, function(){
+        if (fertig) return;
+        versuche++;
+        if (i === a.r){
+          b.classList.add('richtig');
+          sperreWahl(wahl);
+          abschluss(true);
+        } else {
+          b.classList.add('falsch');
+          b.disabled = true;
+          var d = a.diag && a.diag[i] ? a.diag[i] : 'Das passt noch nicht. Lies die Frage noch einmal genau.';
+          melde(d, false);
+          if (versuche >= 2){ sperreWahl(wahl); wahl.children[a.r].classList.add('richtig'); abschluss(false); }
+        }
+      });
+      wahl.appendChild(b);
+    });
+    feld.appendChild(wahl);
+  }
+
+  if (a.typ === 'zahl'){
+    var zeile = neu('div', 'zahleingabe');
+    var ein = document.createElement('input');
+    ein.type = 'text'; ein.inputMode = 'decimal'; ein.setAttribute('aria-label', 'Ergebnis');
+    zeile.appendChild(ein);
+    zeile.appendChild(neu('span', 'einheit', a.einheit));
+    var pb = neu('button', 'knopf stark', 'Prüfen');
+    pb.type = 'button';
+    tippe(pb, function(){
+      if (fertig) return;
+      versuche++;
+      /* Deutsch eingegeben: das Komma ist der Dezimaltrenner, Punkt und schmales
+         Leerzeichen sind Tausendertrenner. Ohne Komma zaehlt der Punkt als Trenner. */
+      var roh = ein.value.replace(/\s/g, '');
+      if (roh.indexOf(',') >= 0) roh = roh.replace(/\./g, '').replace(',', '.');
+      else if ((roh.match(/\./g) || []).length > 1) roh = roh.replace(/\./g, '');
+      var wert = parseFloat(roh);
+      if (isNaN(wert)){ melde('Trage eine Zahl ein.', false); versuche--; return; }
+      if (Math.abs(wert - a.loesung) < Math.max(0.001, Math.abs(a.loesung) * 1e-6)){
+        ein.disabled = true; pb.disabled = true;
+        abschluss(true);
+      } else {
+        var text = null, i;
+        for (i = 0; a.diag && i < a.diag.length; i++){
+          if (Math.abs(wert - a.diag[i].w) < 0.001) text = a.diag[i].t;
+        }
+        if (!text) text = a.diagStandard ? a.diagStandard :
+          'Das passt noch nicht. Schreib dir auf, welche Zahlen gegeben sind, und rechne Schritt für Schritt.';
+        melde(text, false);
+        if (versuche >= 2){ ein.disabled = true; pb.disabled = true; abschluss(false); }
+      }
+    });
+    zeile.appendChild(pb);
+    feld.appendChild(zeile);
+  }
+
+  if (a.typ === 'ordnen'){
+    var reihenfolge = mische(a.teile.map(function(t, i){ return i; }), a.id);
+    var liste = neu('div', 'ordnen');
+    function malen(){
+      leere(liste);
+      reihenfolge.forEach(function(idx, pos){
+        var z = neu('div', 'zeile');
+        z.innerHTML = '<span class="pos">' + (pos + 1) + '.</span><span class="txt">' + a.teile[idx] + '</span>';
+        var hoch = neu('button', 'knopf klein', '▲');
+        hoch.type = 'button';
+        hoch.setAttribute('aria-label', 'nach oben');
+        tippe(hoch, function(){
+          if (fertig || pos === 0) return;
+          var t = reihenfolge[pos - 1]; reihenfolge[pos - 1] = reihenfolge[pos]; reihenfolge[pos] = t;
+          malen();
+        });
+        var run = neu('button', 'knopf klein', '▼');
+        run.type = 'button';
+        run.setAttribute('aria-label', 'nach unten');
+        tippe(run, function(){
+          if (fertig || pos === reihenfolge.length - 1) return;
+          var t = reihenfolge[pos + 1]; reihenfolge[pos + 1] = reihenfolge[pos]; reihenfolge[pos] = t;
+          malen();
+        });
+        z.appendChild(hoch); z.appendChild(run);
+        liste.appendChild(z);
+      });
+    }
+    malen();
+    feld.appendChild(liste);
+    var pb2 = neu('button', 'knopf stark', 'Reihenfolge prüfen');
+    pb2.type = 'button';
+    tippe(pb2, function(){
+      if (fertig) return;
+      versuche++;
+      var richtig = reihenfolge.every(function(v, i){ return v === i; });
+      var kinder = liste.children, i;
+      for (i = 0; i < kinder.length; i++){
+        kinder[i].classList.toggle('richtig', reihenfolge[i] === i);
+        kinder[i].classList.toggle('falsch', reihenfolge[i] !== i);
+      }
+      if (richtig){ pb2.disabled = true; abschluss(true); }
+      else {
+        var falschZahl = reihenfolge.filter(function(v, i){ return v !== i; }).length;
+        melde('Noch ' + falschZahl + ' Kästchen stehen an der falschen Stelle. Frage dich bei jedem: ' +
+              'Woher kommt die Energie, und wohin geht sie als Nächstes?', false);
+        if (versuche >= 2){
+          pb2.disabled = true;
+          reihenfolge = a.teile.map(function(t, i){ return i; });
+          malen();
+          abschluss(false);
+        }
+      }
+    });
+    var st = neu('div', 'steuerung');
+    st.appendChild(pb2);
+    feld.appendChild(st);
+  }
+
+  if (a.typ === 'zuordnen'){
+    var box = neu('div', 'paare');
+    var felder = [];
+    a.zeilen.forEach(function(z){
+      var p = neu('div', 'paar');
+      p.appendChild(neu('span', '', z.t));
+      var sel = document.createElement('select');
+      sel.setAttribute('aria-label', 'Kontopaar für ' + z.t);
+      var o0 = document.createElement('option');
+      o0.value = '-1'; o0.textContent = 'bitte wählen';
+      sel.appendChild(o0);
+      a.optionen.forEach(function(t, i){
+        var o = document.createElement('option');
+        o.value = String(i); o.textContent = t;
+        sel.appendChild(o);
+      });
+      p.appendChild(sel);
+      felder.push({ sel: sel, r: z.r, el: p });
+      box.appendChild(p);
+    });
+    feld.appendChild(box);
+    var pb3 = neu('button', 'knopf stark', 'Zuordnung prüfen');
+    pb3.type = 'button';
+    tippe(pb3, function(){
+      if (fertig) return;
+      versuche++;
+      var alle = true, offen = 0, i;
+      for (i = 0; i < felder.length; i++){
+        var gew = parseInt(felder[i].sel.value, 10);
+        if (gew < 0){ offen++; alle = false; continue; }
+        var ok = gew === felder[i].r;
+        felder[i].el.classList.toggle('richtig', ok);
+        felder[i].el.classList.toggle('falsch', !ok);
+        if (!ok) alle = false;
+      }
+      if (offen){ melde('Es fehlen noch ' + offen + ' Zuordnungen.', false); versuche--; return; }
+      if (alle){ for (i = 0; i < felder.length; i++) felder[i].sel.disabled = true; pb3.disabled = true; abschluss(true); }
+      else {
+        melde('Ein Teil sitzt schon. Bei den rot umrandeten Zeilen: Frage dich zuerst, welches Konto ' +
+              'kleiner wird – das steht links.', false);
+        if (versuche >= 2){
+          for (i = 0; i < felder.length; i++){ felder[i].sel.value = String(felder[i].r); felder[i].sel.disabled = true; }
+          pb3.disabled = true; abschluss(false);
+        }
+      }
+    });
+    var st3 = neu('div', 'steuerung');
+    st3.appendChild(pb3);
+    feld.appendChild(st3);
+  }
+
+  if (a.typ === 'auszug'){
+    var huelle = neu('div', 'auszug-huelle');
+    var tab = neu('table', 'auszug');
+    var kz = neu('tr');
+    kz.innerHTML = a.kopf.map(function(k, i){
+      return '<th' + (i === a.kopf.length - 1 ? ' class="summe"' : '') + '>' + k + '</th>';
+    }).join('');
+    tab.appendChild(kz);
+    var gewaehlteZeile = -1;
+    a.zeilen.forEach(function(z, i){
+      var tr = neu('tr', 'waehlbar');
+      tr.innerHTML = z.map(function(c, j){
+        return '<td' + (j === z.length - 1 ? ' class="summe"' : '') + '>' + c + '</td>';
+      }).join('');
+      tippe(tr, function(){
+        if (fertig) return;
+        var kinder = tab.querySelectorAll('tr'), q;
+        for (q = 0; q < kinder.length; q++) kinder[q].classList.remove('gewaehlt');
+        tr.classList.add('gewaehlt');
+        gewaehlteZeile = i;
+        gruendeFeld.style.display = 'block';
+      });
+      tab.appendChild(tr);
+    });
+    huelle.appendChild(tab);
+    feld.appendChild(huelle);
+    var gruendeFeld = neu('div');
+    gruendeFeld.style.display = 'none';
+    gruendeFeld.appendChild(neu('p', 'hinweis', 'Und nun der Grund: Was stimmt an dieser Zeile nicht?'));
+    var wahl2 = neu('div', 'wahl');
+    a.gruende.forEach(function(t, i){
+      var b = neu('button', '', t);
+      b.type = 'button';
+      tippe(b, function(){
+        if (fertig) return;
+        versuche++;
+        var ok = (gewaehlteZeile === a.fehler) && (i === a.r);
+        if (ok){
+          b.classList.add('richtig'); sperreWahl(wahl2); abschluss(true);
+        } else {
+          b.classList.add('falsch');
+          melde(gewaehlteZeile !== a.fehler
+            ? 'Die Zeile stimmt noch nicht. Lies nur die letzte Spalte – in drei Zeilen steht dieselbe Zahl.'
+            : 'Die Zeile ist richtig gewählt. Der Grund passt aber noch nicht: Vergleiche die Summen.', false);
+          if (versuche >= 2){ sperreWahl(wahl2); wahl2.children[a.r].classList.add('richtig'); abschluss(false); }
+        }
+      });
+      wahl2.appendChild(b);
+    });
+    gruendeFeld.appendChild(wahl2);
+    feld.appendChild(gruendeFeld);
+  }
+
+  /* ---- Hilfen ---- */
+  var h = neu('div', 'hilfen');
+  var hk = neu('div', 'hilfe-knoepfe');
+  var htext = neu('div');
+  a.hilfen.forEach(function(t, i){
+    var b = neu('button', 'knopf klein', 'Hilfe ' + (i + 1));
+    b.type = 'button';
+    tippe(b, function(){
+      if (i > hilfeStufe) return;
+      hilfeStufe = Math.max(hilfeStufe, i + 1);
+      var d = neu('div', 'hilfe-text', t);
+      htext.appendChild(d);
+      b.disabled = true;
+      var kn = hk.children, q;
+      for (q = 0; q < kn.length; q++) kn[q].disabled = (q > hilfeStufe);
+    });
+    b.disabled = (i > 0);
+    hk.appendChild(b);
+  });
+  h.appendChild(hk); h.appendChild(htext);
+  feld.appendChild(h);
+  feld.appendChild(rueck);
+
+  var nav = neu('div', 'steuerung');
+  var ueber = neu('button', 'knopf leise klein', 'Aufgabe überspringen');
+  ueber.type = 'button';
+  tippe(ueber, weiter);
+  nav.appendChild(ueber);
+  feld.appendChild(nav);
+}
+
+function sperreWahl(wahl){
+  var i;
+  for (i = 0; i < wahl.children.length; i++) wahl.children[i].disabled = true;
+}
+/* Feste Mischung je Aufgabe: gleiche Aufgabe, gleiche Startreihenfolge. */
+function mische(liste, saat){
+  var h = streuwert(saat), i, j, t;
+  var r = parseInt(h.slice(0, 8), 16);
+  for (i = liste.length - 1; i > 0; i--){
+    r = (r * 1103515245 + 12345) % 2147483648;
+    j = r % (i + 1);
+    t = liste[i]; liste[i] = liste[j]; liste[j] = t;
+  }
+  if (liste.every(function(v, k){ return v === k; })){
+    t = liste[0]; liste[0] = liste[liste.length - 1]; liste[liste.length - 1] = t;
+  }
+  return liste;
+}
+</script>
+<script>
+'use strict';
+/* =====================================================================
+   Teil 7: Vertiefung, Merkwissen, Lehrkraft-Panel, Einstieg, Start
+   ===================================================================== */
+
+var VERTIEFUNG_AUFGABEN = [
+  {
+    id:'v1', stern:1, kat:'erklaeren', typ:'wahl',
+    frage:'Du bremst mit dem Rad von 30 km/h bis zum Stillstand. <b>Gib an</b>, wohin der Inhalt des ' +
+          'Bewegungskontos gebucht wird.',
+    a:['Er verschwindet.', 'Auf das Wärmekonto von Bremse, Reifen und Luft.', 'Zurück auf das Höhenkonto.'],
+    r:1,
+    diag:['Verschwinden kann nichts. Fass nach einer scharfen Bremsung einmal vorsichtig an die Bremsscheibe.',
+          '', 'Zurück auf die Höhe geht es nur, wenn du wieder bergauf fährst.'],
+    hilfen:['Was ist nach dem Bremsen warm?', 'Bremse und Reifen werden heiß. Welches Konto ist das?',
+            'Der ganze Betrag steht danach auf dem Wärmekonto.'],
+    e:'Die Energie ist nicht weg, sondern entwertet: Sie liegt auf dem Wärmekonto der Umgebung.'
+  },
+  {
+    id:'v2', stern:2, kat:'voraussagen', typ:'zahl',
+    frage:'Aus der Steckdose kommen 60 kJ, im Akku landen 48 kJ. <b>Berechne</b>, wie viel auf das ' +
+          'Wärmekonto gebucht wird (in kJ).',
+    loesung:12, einheit:'kJ',
+    diagStandard:'Das passt noch nicht. Was hineingeht, muss auch wieder auftauchen – zieh ab, was im Akku ankommt.',
+    diag:[{ w:108, t:'Du hast addiert. Die 48 kJ sind ein Teil der 60 kJ.' },
+          { w:48, t:'Das ist der Anteil im Akku. Gesucht ist der Rest.' }],
+    hilfen:['Die Summe ändert sich nicht: Was hineingeht, muss auch wieder auftauchen.',
+            'Ein Teil landet im Akku, der Rest als Wärme. Wie kommst du an den Rest?',
+            'Rechne 60 kJ − 48 kJ.'],
+    e:'60 kJ − 48 kJ = 12 kJ gehen als Wärme an die Umgebung. Der Wirkungsgrad beträgt 80 %.'
+  },
+  {
+    id:'v3', stern:2, kat:'erklaeren', typ:'wahl',
+    frage:'<b>Erkläre</b>, warum das Wärmekonto eine Einbahnstraße genannt wird.',
+    a:['Weil es immer voller wird als die anderen.',
+       'Weil man darauf einzahlen, aber praktisch nichts mehr davon abheben kann.',
+       'Weil Wärme keine Energieform ist.'],
+    r:1,
+    diag:['Voller wird es oft – aber das ist nicht der Grund für den Namen.',
+          '', 'Wärme ist sehr wohl eine Energieform mit einem ganz normalen Konto.'],
+    hilfen:['Denk an die abgekühlte Bremsscheibe: Kommt die Energie zurück ins Rad?',
+            'Die Wärme verteilt sich in der Umgebung. Kannst du sie wieder einsammeln?',
+            'Einzahlen ja, abheben praktisch nein – daher der Name.'],
+    e:'Wärme verteilt sich in der Umgebung. Sie ist noch da, aber für uns nicht mehr nutzbar. ' +
+      'Genau das nennt man Energieentwertung.'
+  },
+  {
+    id:'v4', stern:3, kat:'deuten', typ:'wahl',
+    frage:'Zwei Kühlschränke brauchen im Jahr gleich viel Energie aus der Steckdose, aber einer hat eine ' +
+          'bessere Energieeffizienzklasse. <b>Deute</b>, was das über die Konten aussagt.',
+    a:['Der bessere verbraucht weniger Energie insgesamt.',
+       'Beim besseren landet ein größerer Anteil auf dem Nutzkonto und weniger auf dem Wärmekonto.',
+       'Der bessere gibt gar keine Wärme ab.'],
+    r:1,
+    diag:['Die Summe ist bei beiden gleich – „verbrauchen“ tut keiner von beiden etwas.',
+          '', 'Ganz ohne Wärme geht es nie. Bei jeder Umwandlung geht ein Teil dorthin.'],
+    hilfen:['Die Summe ist bei beiden gleich. Was kann sich dann noch unterscheiden?',
+            'Es geht um die Aufteilung: Wie viel landet dort, wo man es haben will?',
+            'Die Effizienzklasse beschreibt den Anteil auf dem Nutzkonto – den Wirkungsgrad.'],
+    e:'Die Effizienzklasse sagt nichts über die Summe, sondern über die Aufteilung: Wie viel ' +
+      'kommt beim Kühlen an, wie viel geht als Wärme an die Küche.'
+  },
+  {
+    id:'v5', stern:3, kat:'deuten', typ:'ordnen',
+    frage:'<b>Ordne</b> die Sätze zu einer vollständigen Begründung dafür, dass es kein Perpetuum ' +
+          'mobile geben kann.',
+    teile:['Eine Maschine soll ohne Nachschub ewig weiterlaufen.',
+           'Bei jeder Umwandlung geht ein Teil auf das Wärmekonto.',
+           'Von diesem Konto lässt sich nichts mehr abheben.',
+           'Also wird der nutzbare Rest immer kleiner, bis die Maschine stehen bleibt.'],
+    hilfen:['Fang mit der Behauptung an, die widerlegt werden soll.',
+            'Danach kommt die Beobachtung, die immer gilt.',
+            'Zum Schluss steht die Folgerung.'],
+    e:'Nicht die Erhaltung verbietet das Perpetuum mobile – die Summe bliebe ja gleich. Es scheitert ' +
+      'an der Entwertung: Der nutzbare Anteil wird immer kleiner.'
+  }
+];
+
+/* ---------------- Vertiefung aufbauen ---------------- */
+var vertiefungGebaut = false;
+function baueVertiefung(){
+  $('vertiefung-zu').style.display = Z.entsperrt ? 'none' : 'block';
+  $('vertiefung-auf').style.display = Z.entsperrt ? 'block' : 'none';
+  if (!Z.entsperrt || vertiefungGebaut) return;
+  vertiefungGebaut = true;
+  var w = $('vertiefung-auf');
+  leere(w);
+
+  /* 1 Einstieg */
+  var t1 = neu('div', 'tafel');
+  t1.innerHTML = '<h2>Reibung – und die Summe stimmt trotzdem</h2>' +
+    '<div class="anker"><b>Die eine Sache hier:</b> Auch mit Reibung ändert sich die Summe nicht. ' +
+    'Es kommt nur ein Konto dazu – eines, von dem man nichts mehr abheben kann.</div>' +
+    '<p>Bisher haben wir die Reibung weggelassen. Jetzt nehmen wir sie dazu. Dabei passiert genau ' +
+    'zwei Dinge: Es gibt ein <b>Wärmekonto der Umgebung</b>, und dieses Konto ist eine ' +
+    '<b>Einbahnstraße</b>.</p>';
+  w.appendChild(t1);
+
+  /* 2 Einbahnstrasse */
+  var t2 = neu('div', 'tafel');
+  t2.innerHTML = '<h2>Das Wärmekonto ist eine Einbahnstraße</h2>' +
+    '<p class="hinweis">Versuche, von einem der drei Konten abzubuchen. Zwei lassen sich bedienen – ' +
+    'eines nicht.</p>';
+  var stand = { bewegung: 0, hoehe: 300, waerme: 0 };
+  var saeulen = neu('div');
+  var meld2 = neu('div', 'rueckmeldung');
+  meld2.style.display = 'none';
+  function zeichne2(){
+    saeulen.innerHTML = '<div class="saeulen" style="height:170px; max-width:330px; margin:8px 0">' +
+      ['hoehe', 'bewegung', 'waerme'].map(function(k){
+        return '<div class="saeule' + (KONTEN[k].matt ? ' matt' : '') + '" style="--f:' + KONTEN[k].farbe + '">' +
+          '<div class="rohr"><div class="fuell" style="height:' + (stand[k] / 300 * 100) + '%"></div></div>' +
+          '<div class="zahl">' + joule(stand[k]) + '</div>' +
+          '<div class="marke" style="color:' + KONTEN[k].farbe + '">' + KONTEN[k].kurz + '</div></div>';
+      }).join('') + '</div>';
+  }
+  zeichne2();
+  t2.appendChild(saeulen);
+  var kn2 = neu('div', 'steuerung');
+  [['hoehe', 'Von Höhe abbuchen'], ['bewegung', 'Von Bewegung abbuchen'], ['waerme', 'Von Wärme abbuchen']]
+    .forEach(function(x){
+      var b = neu('button', 'knopf' + (x[0] === 'waerme' ? '' : ''), x[1]);
+      b.type = 'button';
+      tippe(b, function(){
+        meld2.style.display = 'block';
+        if (x[0] === 'waerme'){
+          meld2.className = 'rueckmeldung acht';
+          meld2.innerHTML = '<b>Von diesem Konto kann man nicht abheben.</b>' +
+            'Die Wärme hat sich längst in der ganzen Umgebung verteilt. Sie ist noch da – die Summe ' +
+            'stimmt – aber für uns ist sie nicht mehr nutzbar. Das ist die Energieentwertung.';
+          return;
+        }
+        if (stand[x[0]] < 50){
+          meld2.className = 'rueckmeldung acht';
+          meld2.innerHTML = '<b>Zu wenig auf dem Konto.</b>Kein Konto kann unter null gehen.';
+          return;
+        }
+        stand[x[0]] -= 50;
+        stand.waerme += 50;
+        zeichne2();
+        meld2.className = 'rueckmeldung gut';
+        meld2.innerHTML = '<b>50 J umgebucht.</b>Sie liegen jetzt auf dem Wärmekonto – und bleiben dort. ' +
+          'Summe unverändert: ' + joule(stand.hoehe + stand.bewegung + stand.waerme) + '.';
+      });
+      kn2.appendChild(b);
+    });
+  t2.appendChild(kn2);
+  t2.appendChild(meld2);
+  w.appendChild(t2);
+
+  /* 3 Zwei Laeufe nebeneinander */
+  var t3 = neu('div', 'tafel');
+  t3.innerHTML = '<h2>Zwei Fahrten nebeneinander</h2>' +
+    '<p class="hinweis">Dieselbe Abfahrt, links ohne Bremse, rechts mit Bremse. Zieh am Regler und ' +
+    'vergleiche. Beide Summenleisten stehen still – aber rechts wandert der Balken in das matte Konto.</p>';
+  var szRad = null, i;
+  for (i = 0; i < SZENARIEN.length; i++) if (SZENARIEN[i].id === 'fahrrad') szRad = SZENARIEN[i];
+  var pOhne = { m:70, brems:0 }, pMit = { m:70, brems:80 };
+  var dauerRad = szRad.dauer(pOhne);
+  var laufOhne = baueLauf({ start:szRad.start, schritt:szRad.schritt, konto:szRad.konto, dauer:dauerRad }, pOhne);
+  var laufMit  = baueLauf({ start:szRad.start, schritt:szRad.schritt, konto:szRad.konto, dauer:dauerRad }, pMit);
+  var skalaRad = 1;
+  [laufOhne, laufMit].forEach(function(l){
+    l.proben.forEach(function(pr){ var k; for (k in pr.k) if (pr.k[k] > skalaRad) skalaRad = pr.k[k]; });
+  });
+  var vergleichFeld = neu('div', 'zweispalt');
+  t3.appendChild(vergleichFeld);
+  var zr = neu('div', 'zeitleiste');
+  zr.innerHTML = '<span class="hinweis">Zeit</span>';
+  var zrEin = document.createElement('input');
+  zrEin.type = 'range'; zrEin.min = 0; zrEin.max = 1000; zrEin.value = 0;
+  zrEin.setAttribute('aria-label', 'Zeitpunkt der Vergleichsfahrt');
+  zr.appendChild(zrEin);
+  var zrWert = neu('span', 'zeitwert', '0,00 s');
+  zr.appendChild(zrWert);
+  t3.appendChild(zr);
+  function zeichne3(){
+    var tt = (parseFloat(zrEin.value) / 1000) * dauerRad;
+    zrWert.textContent = zahl(tt, 2) + SP + 's';
+    leere(vergleichFeld);
+    [[laufOhne, 'ohne Bremse'], [laufMit, 'mit Bremse (80 N)']].forEach(function(x){
+      var pr = probeBei(x[0], tt);
+      var d = neu('div');
+      d.innerHTML = '<div class="summenleiste"><div><div class="titel">' + x[1] + '</div></div>' +
+        '<div class="wert">' + joule(pr.summe) + '</div></div>' +
+        '<div class="saeulen" style="height:150px">' +
+        szRad.konten.map(function(k){
+          return '<div class="saeule' + (KONTEN[k].matt ? ' matt' : '') + '" style="--f:' + KONTEN[k].farbe + '">' +
+            '<div class="rohr"><div class="fuell" style="height:' + (pr.k[k] / skalaRad * 100) + '%"></div></div>' +
+            '<div class="zahl">' + joule(pr.k[k]) + '</div>' +
+            '<div class="marke" style="color:' + KONTEN[k].farbe + '">' + KONTEN[k].kurz + '</div></div>';
+        }).join('') + '</div>';
+      vergleichFeld.appendChild(d);
+    });
+  }
+  zrEin.addEventListener('input', zeichne3);
+  zeichne3();
+  w.appendChild(t3);
+
+  /* 4 Wirkungsgrad und Sankey */
+  var t4 = neu('div', 'tafel');
+  t4.innerHTML = '<h2>Wirkungsgrad und Sankey-Diagramm</h2>' +
+    '<p>Der Anteil, der auf dem <b>Nutzkonto</b> ankommt, heißt <b>Wirkungsgrad</b>. Beim Ladegerät ' +
+    'aus dem Buchungssaal kommen von 60 kJ aus der Steckdose 48 kJ im Akku an:</p>' +
+    '<p style="text-align:center; font-size:1.2rem">' +
+    mm('Wirkungsgrad = ' + bruch('48 kJ', '60 kJ') + ' = 0,8 = 80&nbsp;%') +
+    '</p>' +
+    '<p class="hinweis">Dieselben Zahlen als Sankey-Diagramm: Die Breite eines Bandes zeigt den Betrag. ' +
+    'Das Band wird nie breiter – und es endet nie im Nichts.</p>' +
+    sankeySvg(60, 48, 12);
+  w.appendChild(t4);
+
+  /* 5 Perpetuum mobile */
+  var t5 = neu('div', 'tafel');
+  t5.innerHTML = '<h2>Das Perpetuum mobile</h2>' +
+    '<p class="hinweis">Ein Rad soll ewig laufen. Es startet mit 100 J auf dem Bewegungskonto. Bei jeder ' +
+    'Umdrehung gehen 8 % davon auf das Wärmekonto. Dreh das Rad und lies mit.</p>';
+  var pm = { rest: 100, waerme: 0, runden: 0 };
+  var pmTab = neu('div', 'auszug-huelle');
+  var pmMeld = neu('div', 'rueckmeldung');
+  pmMeld.style.display = 'none';
+  function zeichne5(){
+    var reihen = '<tr><th>Umdrehung</th><th>Bewegung</th><th>Wärme</th><th class="summe">Summe</th></tr>';
+    reihen += '<tr><td>Start</td><td>' + joule(100) + '</td><td>' + joule(0) +
+      '</td><td class="summe">' + joule(100) + '</td></tr>';
+    if (pm.runden > 0){
+      reihen += '<tr><td>nach ' + pm.runden + '</td><td>' + joule(pm.rest) + '</td><td>' +
+        joule(pm.waerme) + '</td><td class="summe">' + joule(pm.rest + pm.waerme) + '</td></tr>';
+    }
+    pmTab.innerHTML = '<table class="auszug">' + reihen + '</table>';
+  }
+  zeichne5();
+  t5.appendChild(pmTab);
+  var kn5 = neu('div', 'steuerung');
+  var b5a = neu('button', 'knopf stark', 'Eine Umdrehung');
+  b5a.type = 'button';
+  tippe(b5a, function(){ pmSchritt(1); });
+  var b5b = neu('button', 'knopf', '20 Umdrehungen');
+  b5b.type = 'button';
+  tippe(b5b, function(){ pmSchritt(20); });
+  var b5c = neu('button', 'knopf leise', 'Zurücksetzen');
+  b5c.type = 'button';
+  tippe(b5c, function(){ pm = { rest:100, waerme:0, runden:0 }; pmMeld.style.display = 'none'; zeichne5(); });
+  kn5.appendChild(b5a); kn5.appendChild(b5b); kn5.appendChild(b5c);
+  t5.appendChild(kn5);
+  t5.appendChild(pmMeld);
+  function pmSchritt(n){
+    var q;
+    for (q = 0; q < n; q++){
+      if (pm.rest < 0.5) break;
+      var ab = pm.rest * 0.08;
+      pm.rest -= ab; pm.waerme += ab; pm.runden++;
+    }
+    zeichne5();
+    pmMeld.style.display = 'block';
+    if (pm.rest < 0.5){
+      pmMeld.className = 'rueckmeldung acht';
+      pmMeld.innerHTML = '<b>Nach ' + pm.runden + ' Umdrehungen steht das Rad.</b>' +
+        'Die Summe ist immer noch 100 J – aber fast alles liegt auf dem Wärmekonto, und von dort ' +
+        'kommt nichts zurück. Genau daran scheitert jedes Perpetuum mobile.';
+    } else {
+      pmMeld.className = 'rueckmeldung';
+      pmMeld.innerHTML = '<b>Summe unverändert: ' + joule(pm.rest + pm.waerme) + '.</b>' +
+        'Nur das Nutzbare wird weniger. Dreh weiter.';
+    }
+  }
+  w.appendChild(t5);
+
+  /* 6 Aufgaben */
+  var t6 = neu('div', 'tafel');
+  t6.innerHTML = '<h2>Übungen zur Vertiefung</h2>';
+  var feld6 = neu('div');
+  t6.appendChild(feld6);
+  w.appendChild(t6);
+  var vi = 0;
+  function zeigeV(){
+    leere(feld6);
+    baueAufgabe(feld6, VERTIEFUNG_AUFGABEN[vi], VERTIEFUNG_AUFGABEN.length, function(){
+      vi = (vi + 1) % VERTIEFUNG_AUFGABEN.length;
+      zeigeV();
+    }, vi);
+  }
+  zeigeV();
+}
+
+function sankeySvg(zu, nutz, waerme){
+  var B = 480, H = 190, x0 = 60, x1 = 260, x2 = 430;
+  var hZu = 110, hNutz = hZu * nutz / zu, hW = hZu * waerme / zu;
+  var y0 = 26;
+  return '<svg class="sankey" viewBox="0 0 ' + B + ' ' + H + '" role="img" ' +
+    'aria-label="Sankey-Diagramm: 60 kJ hinein, 48 kJ in den Akku, 12 kJ als Wärme">' +
+    '<path d="M' + x0 + ' ' + y0 + ' H' + x1 + ' V' + (y0 + hZu) + ' H' + x0 + ' Z" ' +
+      'fill="var(--k-elektrisch)" opacity="0.75"/>' +
+    '<path d="M' + x1 + ' ' + y0 + ' C' + ((x1 + x2) / 2) + ' ' + y0 + ',' + ((x1 + x2) / 2) + ' ' + y0 +
+      ',' + x2 + ' ' + y0 + ' V' + (y0 + hNutz) + ' C' + ((x1 + x2) / 2) + ' ' + (y0 + hNutz) + ',' +
+      ((x1 + x2) / 2) + ' ' + (y0 + hNutz) + ',' + x1 + ' ' + (y0 + hNutz) + ' Z" ' +
+      'fill="var(--k-chemisch)" opacity="0.85"/>' +
+    '<path d="M' + x1 + ' ' + (y0 + hNutz) + ' C' + ((x1 + x2) / 2) + ' ' + (y0 + hNutz) + ',' +
+      ((x1 + x2) / 2) + ' ' + (y0 + hZu + 34) + ',' + x2 + ' ' + (y0 + hZu + 34) +
+      ' V' + (y0 + hZu + 34 + hW) + ' C' + ((x1 + x2) / 2) + ' ' + (y0 + hZu + 34 + hW) + ',' +
+      ((x1 + x2) / 2) + ' ' + (y0 + hZu) + ',' + x1 + ' ' + (y0 + hZu) + ' Z" ' +
+      'fill="var(--k-waerme)" opacity="0.8"/>' +
+    '<text x="' + x0 + '" y="18" font-size="12" fill="var(--text2)">60 kJ aus der Steckdose</text>' +
+    '<text x="' + x2 + '" y="' + (y0 + hNutz / 2) + '" font-size="12" fill="var(--text2)" ' +
+      'text-anchor="end" dx="-6">48 kJ in den Akku</text>' +
+    '<text x="' + x2 + '" y="' + (y0 + hZu + 34 + hW / 2) + '" font-size="12" fill="var(--text2)" ' +
+      'text-anchor="end" dx="-6">12 kJ als Wärme</text>' +
+    '</svg>';
+}
+
+/* ---------------- Merkwissen ---------------- */
+function baueMerkwissen(){
+  var r = $('merk-regeln');
+  leere(r);
+  var regeln = [
+    ['Regel 1', 'Jede Energieform hat ein eigenes Konto. Der Kontostand wird in Joule angegeben.'],
+    ['Regel 2', 'Jede Buchung hat zwei gleich große Seiten: Was abgebucht wird, wird woanders eingezahlt.'],
+    ['Regel 3', 'Die Summe aller Kontostände bleibt gleich. Das ist der Energieerhaltungssatz.'],
+    ['Regel 4', 'Kein Konto kann unter null gehen. Deshalb kommt eine Schaukel nie höher als ihr Start.']
+  ];
+  regeln.forEach(function(x, i){
+    var k = neu('div', 'regelkarte');
+    k.style.marginTop = i ? '8px' : '0';
+    if (!Z.werkstatt[i]) k.style.opacity = '0.5';
+    k.innerHTML = '<b>' + x[0] + (Z.werkstatt[i] ? '' : ' – noch nicht erarbeitet') + '</b>' + x[1];
+    r.appendChild(k);
+  });
+  var m = $('merk-konten');
+  leere(m);
+  var tab = neu('table', 'tabelle-einfach');
+  tab.innerHTML = '<tr><th>Konto</th><th>Woran du es erkennst</th></tr>' +
+    [['hoehe', 'etwas ist angehoben – Ziegel auf dem Dach, Wasser im Stausee'],
+     ['bewegung', 'etwas bewegt sich – rollender Ball, fahrendes Auto'],
+     ['spann', 'etwas ist verformt – gespannter Bogen, gedehntes Gummi'],
+     ['chemisch', 'Brennstoff, Nahrung, geladener Akku'],
+     ['elektrisch', 'Strom in einer Leitung'],
+     ['licht', 'etwas leuchtet'],
+     ['waerme', 'etwas ist warm – und wird es meist gegen unseren Willen']]
+    .map(function(x){
+      return '<tr><td style="color:' + KONTEN[x[0]].farbe + '; white-space:nowrap">' +
+        sinnbild(x[0], 16) + ' ' + KONTEN[x[0]].name + '</td><td>' + x[1] + '</td></tr>';
+    }).join('');
+  m.appendChild(tab);
+}
+
+/* ---------------- Lehrkraft-Panel ---------------- */
+function baueLehrkraft(){
+  var w = $('lehrer-inhalt');
+  leere(w);
+  if (!Z.entsperrt){
+    w.innerHTML = '<p class="hinweis">Dieser Bereich ist mit demselben Passwort geschützt wie die ' +
+      'Vertiefung.</p>';
+    var b = neu('button', 'knopf stark', 'Freischalten');
+    b.type = 'button';
+    tippe(b, function(){
+      schliesseKarte('karte-lehrer');
+      pwZiel = 'lehrer';
+      $('schloss-zweck').textContent = 'Bitte das Passwort eingeben.';
+      $('pw-meldung').style.display = 'none';
+      oeffneKarte('karte-schloss');
+    });
+    w.appendChild(b);
+    return;
+  }
+
+  /* Drift aller Szenarien messen */
+  var driftZeilen = SZENARIEN.map(function(sz){
+    var p = baueParameter(sz);
+    var l = baueLauf({ start:sz.start, schritt:sz.schritt, konto:sz.konto,
+                       vorbereiten:sz.vorbereiten, dauer:sz.dauer(p) }, p);
+    return '<tr><td>' + sz.titel + '</td><td>' + joule(l.start) + '</td><td>' +
+      zahl(l.drift * 100, 3) + SP + '%</td></tr>';
+  }).join('');
+
+  w.innerHTML =
+    '<h3>Einsatz im Unterricht</h3>' +
+    '<ul><li><b>Einzelarbeit am iPad (20–25 min):</b> Werkstatt vollständig, danach zwei Szenarien ' +
+    'im Buchungssaal mit dem Dreischritt.</li>' +
+    '<li><b>Partnerarbeit:</b> Ein Kind sagt voraus und begründet, das andere prüft und deutet den ' +
+    'Kontoauszug. Nach jedem Szenario Rollentausch.</li>' +
+    '<li><b>Hausaufgabe:</b> Übungen bis alle drei Balken auf 80 % stehen. Der Kontoauszug lässt sich ' +
+    'ausdrucken und ins Heft kleben.</li>' +
+    '<li><b>Vertiefung freischalten,</b> sobald die Energieerhaltung gesichert ist – sinnvoll direkt ' +
+    'vor der Stunde zur Energieentwertung und zum Sankey-Diagramm.</li></ul>' +
+
+    '<h3>Fachliche Konventionen</h3>' +
+    '<ul><li>Ortsfaktor <b>10 N/kg</b>, passend zur Regel des Lernzettels „1 J hebt 1 kg um 10 cm“.</li>' +
+    '<li>Begriffe wie im Heft: Höhenenergie (nicht Lageenergie), Energiewandler, ' +
+    'Energieübertragungskette, Energieentwertung. Das Wort „Energieverlust“ kommt nicht vor.</li>' +
+    '<li>Formeln erscheinen für die Klasse nirgends. Intern gilt ' +
+    mm(v('E') + '<sub>Höhe</sub> = ' + v('m') + ' · ' + v('g') + ' · ' + v('h')) + ' und ' +
+    mm(v('E') + '<sub>Bew</sub> = ' + bruch('1', '2') + ' ' + v('m') + ' ' + v('v') + '²') + '.</li></ul>' +
+
+    '<h3>Modellannahmen, die offenzulegen sind</h3>' +
+    '<ul><li>Im Grundmodus wird <b>ohne Reibung</b> gerechnet; der Hinweis steht dauerhaft an der Bühne.</li>' +
+    '<li>Beim Buch endet die Rechnung im Moment des Aufpralls – der Stoß selbst gehört in die Vertiefung.</li>' +
+    '<li>Beim Anschubsen der Schaukel wird vom chemischen Konto des Freundes nur ein <b>Ausschnitt</b> ' +
+    'gezeigt (360 J); ein Mensch trägt ein Vielfaches davon mit sich.</li>' +
+    '<li>Beim Ladevorgang stammt die Aufteilung aus der eingestellten Güte des Geräts; der Vorgang ' +
+    'läuft im Zeitraffer.</li>' +
+    '<li>Der Flummi-Stoß wird als kurzer Stoß mit fester Rückgabe gerechnet.</li></ul>' +
+
+    '<h3>Rechenkern und Erhaltungsprüfung</h3>' +
+    '<p class="hinweis">Die Bewegung wird mit Velocity-Verlet aus den Kräften integriert ' +
+    '(Zeitschritt ' + mm(bruch('1', '240') + ' s') + '), die Kontostände werden anschließend aus dem ' +
+    'Zustand berechnet. Die konstante Summe ist damit ein Ergebnis. Gemessene Abweichung über die ' +
+    'gesamte Laufzeit:</p>' +
+    '<table class="tabelle-einfach"><tr><th>Szenario</th><th>Summe</th><th>größte Abweichung</th></tr>' +
+    driftZeilen + '</table>' +
+
+    '<h3>Musterlösungen der Übungen</h3>' +
+    '<table class="tabelle-einfach"><tr><th>Nr.</th><th>Niveau</th><th>Lösung</th></tr>' +
+    AUFGABEN.concat(VERTIEFUNG_AUFGABEN).map(function(a, i){
+      var l;
+      if (a.typ === 'wahl') l = a.a[a.r];
+      else if (a.typ === 'zahl') l = zahl(a.loesung, 0) + SP + a.einheit;
+      else if (a.typ === 'ordnen') l = a.teile.join(' → ');
+      else if (a.typ === 'zuordnen') l = a.zeilen.map(function(z){ return z.t + ': ' + a.optionen[z.r]; }).join(' · ');
+      else l = 'Zeile ' + (a.fehler + 1) + ' – ' + a.gruende[a.r];
+      return '<tr><td>' + (i + 1) + '</td><td>' + sterne(a.stern) + '</td><td>' + l +
+        '<br><span style="color:var(--text3)">' + a.e + '</span></td></tr>';
+    }).join('') + '</table>';
+
+  var kn = neu('div', 'steuerung');
+  var b2 = neu('button', 'knopf', 'Sperre auf diesem Gerät wieder setzen');
+  b2.type = 'button';
+  tippe(b2, function(){
+    Z.entsperrt = false;
+    vertiefungGebaut = false;
+    speichere();
+    zeichneReiter();
+    schliesseKarte('karte-lehrer');
+    saalNachFreischaltung();
+    if (Z.schirm === 'vertiefung') zeigeSchirm('saal');
+  });
+  kn.appendChild(b2);
+  w.appendChild(kn);
+  w.appendChild(neu('p', 'hinweis',
+    'Hinweis: Das Passwort ist ein Sichtschutz gegen Vorgreifen, keine Sicherheitsmaßnahme. ' +
+    'Wer den Quelltext liest, kommt daran vorbei.'));
+}
+
+/* ---------------- Einstiegssequenz ---------------- */
+var EIN_TEXTE = [
+  'Eine Kugel liegt oben. Ihr Höhenkonto ist voll.',
+  'Sie fällt: Das Höhenkonto wird leerer.',
+  'Genau derselbe Betrag landet auf dem Bewegungskonto.',
+  'Und die Summe? Die hat sich kein Stück bewegt.'
+];
+var einStart = 0, einLaeuft = false, einStufe = -1;
+
+function starteEinstieg(){
+  var buA = $('einstieg-bu');
+  if (buA) buA.style.opacity = '1';
+  einStart = Date.now();
+  einLaeuft = true;
+  einStufe = -1;
+  window.requestAnimationFrame(einTick);
+}
+function einTick(){
+  if (Z.schirm !== 'einstieg'){ einLaeuft = false; return; }
+  window.requestAnimationFrame(einTick);
+  var t = (Date.now() - einStart) / 1000;
+  var stufe = Math.min(3, Math.floor(t / 4.5));
+  if (stufe !== einStufe){
+    einStufe = stufe;
+    var bu = $('einstieg-bu');
+    bu.style.opacity = '0';
+    window.setTimeout(function(){
+      bu.textContent = EIN_TEXTE[einStufe];
+      bu.style.opacity = '1';
+    }, 180);
+    var pk = $('einstieg-punkte').children, i;
+    for (i = 0; i < pk.length; i++) pk[i].classList.toggle('an', i <= stufe);
+  }
+  zeichneEinstieg(t);
+}
+function zeichneEinstieg(t){
+  var cv = $('einstieg-bild');
+  if (!cv) return;
+  if (t === undefined) t = (Date.now() - einStart) / 1000;
+  var bild = richteCanvas(cv, 0.5);
+  var g = machSicht(bild, { x0:0, y0:0, x1:20, y1:10 }, 14);
+  himmel(g);
+  var h0 = 8, m = 1;
+  var tf = Math.max(0, Math.min(1, (t - 4.0) / 3.2));
+  var hoehe = h0 * (1 - tf * tf);
+  var eH = m * G * hoehe, eB = m * G * (h0 - hoehe), gesamt = m * G * h0;
+  /* Boden */
+  erde(g, 0.55);
+  /* Kugel */
+  var ky = 1.15 + hoehe * 0.86;
+  linie(g, g.px(4), g.py(0.55), g.px(4), g.py(ky), FARBEN.linie, 1, [3, 5]);
+  linie(g, g.px(2.3), g.py(1.15 + h0 * 0.86), g.px(5.7), g.py(1.15 + h0 * 0.86),
+        FARBEN.linie2, 1.2, [4, 4]);
+  beschriftung(g, g.px(5.9), g.py(1.15 + h0 * 0.86), 'Start', FARBEN.text3, 12);
+  kreis(g, g.px(4), g.py(ky), g.pl(0.62), FARBEN.messing);
+  /* Konten */
+  var bx = [10.6, 14.2], bw = 2.6, bh = 5.4, by = 1.7;
+  [[eH, FARBEN.hoehe, 'Höhe'], [eB, FARBEN.bewegung, 'Bewegung']].forEach(function(x, i){
+    var xa = g.px(bx[i]), ya = g.py(by), b = g.pl(bw);
+    kasten(g, xa, g.py(by + bh), b, g.pl(bh), FARBEN.flaeche2, FARBEN.linie, 6);
+    var fh = g.pl(bh) * (x[0] / gesamt);
+    kasten(g, xa, ya - fh, b, fh, x[1], null, 5);
+    beschriftung(g, xa + b / 2, g.py(by) + 16, x[2], FARBEN.text2, 13, 'center');
+    beschriftung(g, xa + b / 2, g.py(by + bh) - 14, joule(x[0]), x[1], 14, 'center');
+  });
+  /* Summenleiste */
+  var sx = g.px(10.6), sb = g.pl(6.2);
+  kasten(g, sx, g.py(9.5), sb, g.pl(1.0), FARBEN.messing3, FARBEN.messing, 6);
+  beschriftung(g, sx + sb / 2, g.py(9.5) + g.pl(0.5), 'Summe: ' + joule(gesamt),
+               FARBEN.text, 16, 'center');
+  if (t > 13.5){
+    beschriftung(g, sx + sb / 2, g.py(9.5) - 13, 'unverändert', FARBEN.gut, 12, 'center');
+  }
+}
+
+/* =====================================================================
+   Start
+   ===================================================================== */
+function start(){
+  lade();
+  if (Z.uebung === undefined) Z.uebung = 0;
+  setzeModus(Z.modus || 'auto');
+  ladeFarben();
+
+  tippe($('k-modus'), function(){
+    var f = { auto:'hell', hell:'dunkel', dunkel:'auto' };
+    setzeModus(f[Z.modus]);
+    ladeFarben();
+    if (Z.schirm === 'saal') zeichneBuehne();
+    if (Z.schirm === 'einstieg') zeichneEinstieg();
+    if (Z.schirm === 'werkstatt') baueWerkstatt();
+  });
+  tippe($('k-merk'), function(){ baueMerkwissen(); oeffneKarte('karte-merk'); });
+  tippe($('k-lehrer'), function(){ baueLehrkraft(); oeffneKarte('karte-lehrer'); });
+  tippe($('k-pw'), pruefePasswort);
+  $('pw-eingabe').addEventListener('keydown', function(ev){
+    if (ev.key === 'Enter'){ ev.preventDefault(); pruefePasswort(); }
+  });
+  tippe($('k-entsperren'), function(){
+    pwZiel = 'vertiefung';
+    $('schloss-zweck').textContent = 'Die Vertiefung wird von der Lehrkraft freigeschaltet.';
+    $('pw-meldung').style.display = 'none';
+    oeffneKarte('karte-schloss');
+  });
+  tippe($('k-druck'), function(){ window.print(); });
+  var schliesser = document.querySelectorAll('[data-schliessen]'), i;
+  for (i = 0; i < schliesser.length; i++){
+    (function(b){ tippe(b, function(){ schliesseKarte(b.dataset.schliessen); }); })(schliesser[i]);
+  }
+  ['karte-merk', 'karte-schloss', 'karte-lehrer'].forEach(function(id){
+    $(id).addEventListener('pointerdown', function(ev){
+      if (ev.target === $(id)) schliesseKarte(id);
+    });
+  });
+  document.addEventListener('keydown', function(ev){
+    if (ev.key === 'Escape' && kartenStapel.length) schliesseKarte(kartenStapel[kartenStapel.length - 1]);
+  });
+
+  tippe($('k-einstieg-weiter'), function(){ zeigeSchirm('werkstatt'); });
+  tippe($('k-einstieg-neu'), function(){ starteEinstieg(); });
+  tippe($('k-zum-saal'), function(){ zeigeSchirm('saal'); });
+  tippe($('k-reset'), function(){
+    if (window.confirm('Wirklich den ganzen Fortschritt löschen? Die Werkstatt und alle Balken ' +
+        'beginnen dann von vorn.')){
+      Z.werkstatt = [false, false, false, false];
+      Z.geloest = {}; Z.konto = { voraussagen:[], erklaeren:[], deuten:[] }; Z.uebung = 0;
+      speichere();
+      baueWerkstatt();
+      zeigeUebung();
+    }
+  });
+
+  baueWerkstatt();
+  waehleSzenario(0);
+  saalVerdrahten();
+  zeichneReiter();
+  zeigeSchirm('einstieg');
+}
+start();
+</script>
